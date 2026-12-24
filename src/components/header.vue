@@ -38,7 +38,7 @@ const currentTheme = computed(() => themeOptions[props.themeMode])
 </script>
 
 <template>
-  <header theme-mode="">
+  <header>
     <div id="header-logo">
       <img alt="PCL-prefix" id="header-logo-PCL-prefix" src="../assets/PCL-prefix.svg">
       <img alt="logo" id="header-logo-logo" src="../assets/JimmCL.svg">
