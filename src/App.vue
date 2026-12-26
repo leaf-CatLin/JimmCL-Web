@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterView } from 'vue-router'
 import HeadBody from './components/header.vue'
+import Snowfall from './components/Snowfall.vue'
 
 type ThemeMode = 'Auto' | 'Light' | 'Dark'
 
@@ -106,6 +108,7 @@ onBeforeUnmount(() => {
 <template>
   <HeadBody :theme-mode="themeMode" @cycle-theme="cycleTheme" />
   <main>
-    Test
+    <RouterView />
   </main>
+  <Snowfall />
 </template>

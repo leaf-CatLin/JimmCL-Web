@@ -1,19 +1,31 @@
 @import './base.css';
 
-* {
-  font-family: "CEFFontsCJK", sans-serif;
-}
-
 .mdi,
 [class*="mdi-"] {
   font-family: "Material Design Icons", serif !important;
 }
 
+/* 应用外壳占满视口，让 header 与 main 分配纵向空间 */
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* main 吃满 header 下方的剩余高度，路由页面再撑满 main 的内容区 */
 main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
   padding: 2rem;
+}
+
+main > * {
+  flex: 1 1 auto;
 }
 
 a {

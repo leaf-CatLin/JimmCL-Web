@@ -1,7 +1,10 @@
+:root{
+  --color-text: #fff
+}
+
 @media (prefers-color-scheme: dark) {
   :root{
     --color-background: #202c5f;
-    --color-text: rgb(255 255 255);
     --color-text-a: rgb(233 255 239);
 
     /* header */
@@ -12,7 +15,6 @@
 @media (prefers-color-scheme: light) {
   :root{
     --color-background: #94a7e5;
-    --color-text: #ffffff;
     --color-text-a: #77bad7;
 
     /* header */
@@ -35,6 +37,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  font-family: "CEFFontsCJK", sans-serif;
 }
 
 body {
