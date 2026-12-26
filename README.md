@@ -4,12 +4,12 @@
 
 ## 项目信息
 
-父级项目:[J1mmyGu0/JimmCL](https://github.com/J1mmyGu0/JimmCL)--Jimm Craft Launcher   
-本项目为为[JimmCL](https://github.com/J1mmyGu0/JimmCL)提供的官网仓库喵
+父级项目:[`J1mmyGu0/JimmCL`](https://github.com/J1mmyGu0/JimmCL)--`Jimm Craft Launcher`   
+本项目为为[`JimmCL`](https://github.com/J1mmyGu0/JimmCL)提供的官网仓库喵
 
 ## 项目构建
 
-本项目使用Vue构建
+本项目使用`Vue`构建
 ```bash
 # 构建：
 pnpm install
