@@ -190,7 +190,10 @@ __screenshots__/
 # Vite
 *.timestamp-*-*.mjs
 
-# Vercel
-.vercel
-
 /docs
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
