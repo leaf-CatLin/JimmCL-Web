@@ -1,0 +1,13 @@
+[project]
+name = "jimmcl-web"
+version = "0.0.0"
+description = "Flask server for JimmCL Web: /api routes plus the built Vite SPA in dist."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "Flask>=3.1,<4.0",
+]
+
+[tool.uv]
+# app.py and api/ are imported directly from the repository, not installed as a wheel.
+package = false
