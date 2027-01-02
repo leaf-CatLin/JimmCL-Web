@@ -1,0 +1,65 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import Photo from './Photo.vue'
+import group from '@/assets/launcher/group.png'
+import members from '@/assets/launcher/buddies.png'
+import chat from '@/assets/launcher/chat.png'
+
+const view = ref('私聊')
+</script>
+
+<template>
+  <div class="content social">
+    <div class="headline enter">
+      <h2 id="social-title">今晚谁在玩</h2>
+      <p>看看谁在线，发条私信或申请加入好友的世界</p>
+    </div>
+    <div class="examples">
+      <Photo class="group enter" :src="group" alt="JimmCL 社交群组" />
+      <Photo class="chat enter" :key="view" :src="view === '私聊' ? chat : members" :alt="'JimmCL ' + view" />
+    </div>
+    <div class="social-footer enter">
+      <a href="https://www.radmin-lan.cn/" class="service" target="_blank" rel="noopener">
+        <img alt="" src="../assets/radmin.png">
+        <span>小蓝盾 Radmin LAN<small>同一可信网络 · 仅 Windows · Beta</small></span>
+      </a>
+      <div class="views" role="group" aria-label="社交实机窗口">
+        <button v-for="item in ['私聊','好友列表']" :key="item" :aria-pressed="view === item" @click="view = item">
+          {{ item }}
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.social { max-width: clamp(530px, calc(178dvh - 600px), 920px); }
+.examples { position: relative; padding-bottom: 4.5%; }
+.examples .photo { display: block; box-shadow: 0 12px 32px #08193224; border-radius: 8px; }
+.group { width: 79%; --slide-x: -35px; --slide-y: 8px; --order: 1; }
+.chat { position: absolute; width: 32%; right: 0; bottom: 0; --slide-x: 34px; --slide-y: 22px; }
+.examples .chat { --order: 4; box-shadow: 0 10px 36px #10244536; }
+.social-footer, .service, .views { display: flex; align-items: center; gap: 12px; }
+.social-footer { justify-content: space-between; margin-top: 25px; flex-wrap: wrap; --order: 6; }
+.service { color: var(--ink); font-weight: 600; }
+.service:hover { color: var(--accent); }
+.service img { width: 35px; }
+.service small { display: block; margin-top: 2px; font-weight: 400; font-size: 13px; color: var(--muted); }
+.views { gap: 3px; background: var(--sheet); border: 1px solid var(--line); padding: 3px; border-radius: 10px; }
+.views button { font-size: 14px; border-radius: 7px; padding: 6px 13px; color: var(--muted); }
+.views button[aria-pressed=true] { color: var(--accent); background: var(--tint); font-weight: 600; }
+@media (max-width: 550px) {
+  .examples { padding-bottom: 19%; }
+  .group { width: 94%; }
+  .chat { width: 41%; }
+  .social-footer { flex-direction: column-reverse; gap: 23px; margin-top: 18px; }
+  .service { font-size: 14px; }
+  .service img { width: 30px; }
+}
+@media (max-width: 550px) and (max-height: 715px) {
+  .examples { padding-bottom: 9%; }
+  .group { width: 83%; }
+  .chat { width: 36%; }
+  .social-footer { gap: 12px; margin-top: 10px; }
+}
+</style>

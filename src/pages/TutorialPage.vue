@@ -1,9 +1,8 @@
-<script setup lang="ts">
-</script>
-
 <template>
-  <section class="page">
-    <h1>教程</h1>
-    <p>教程页内容写在 src/pages/TutorialPage.vue 中。</p>
-  </section>
+  <div class="about">
+    <p>在 <RouterLink to="/download">下载页</RouterLink> 选择电脑系统和对应的安装包</p>
+    <p>打开启动器后选择游戏目录<br>在下载页安装游戏或选择已有版本</p>
+    <p>从主页底部的「添加卡片」挑选快捷入口<br>拖动卡片调整顺序</p>
+    <a href="https://github.com/J1mmyGu0/JimmCL/blob/main/README.zh-CN.md" target="_blank" rel="noopener">安装说明与常见问题 ↗</a>
+  </div>
 </template>
