@@ -182,6 +182,13 @@ nav button.active { color: #2b4bad; background: white; }
 .topbar .icon { font-size: 20px; }
 .topbar :focus-visible { outline-color: white; }
 nav button { position: relative; }
+nav button .icon { transition: transform .3s var(--spring); }
+nav button.active .icon { animation: nav-pop .42s var(--spring); }
+@keyframes nav-pop {
+  0% { transform: scale(.72) rotate(-14deg); opacity: .45; }
+  62% { transform: scale(1.12) rotate(4deg); }
+  100% { transform: scale(1) rotate(0); }
+}
 
 /* 默认只露出图标；悬停或键盘聚焦的那一项平滑展开为“图标 + 文字”。 */
 @media (min-width: 701px) {
@@ -193,10 +200,20 @@ nav button { position: relative; }
     width: 30px;
     opacity: 1;
   }
+  nav button:is(:hover, :focus-visible) .icon { transform: scale(1.12) rotate(-5deg); }
 }
 .actions { justify-self: end; gap: 12px; margin-right: -10px; }
 .actions > * { padding-inline: 10px; }
 .actions a .icon { font-size: 21px; }
+.actions a .icon, .actions > button:not(.theme-toggle) > .icon { transition: transform .32s var(--spring), color .25s ease; }
+.actions a:hover .icon { transform: rotate(-10deg) scale(1.12); }
+.actions > button:not(.theme-toggle):hover > .icon { color: #ffd1dc; animation: heart-beat .72s ease-in-out; }
+@keyframes heart-beat {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.24); }
+  45% { transform: scale(.96); }
+  65% { transform: scale(1.14); }
+}
 .theme-toggle { width: 40px; }
 @media (hover: hover) {
   nav button:hover:not(.active), .actions > :hover { background: #f3f6fc32; }

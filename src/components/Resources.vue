@@ -65,19 +65,24 @@ defineExpose({ select, enter, step, hasStep })
 .reverse { --entry: -14px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @keyframes show-resource {
-  from { opacity: .25; transform: translateY(var(--entry, 14px)); }
+  from { opacity: .25; transform: translateY(var(--entry, 14px)) scale(.985); }
 }
 .browser-shot .photo {
   display: block; width: 100%; border-radius: 8px; overflow: hidden;
   box-shadow: 0 9px 25px #0819321a; animation: show-resource .32s var(--easing);
+  transition: box-shadow .35s ease;
 }
+.browser-shot .photo :deep(img) { transition: transform .55s var(--easing), filter .45s ease; }
+.browser-shot .photo:is(:hover, :focus-visible) :deep(img) { transform: scale(1.028); filter: saturate(1.06); }
+.browser-shot .photo:is(:hover, :focus-visible) { box-shadow: 0 16px 34px #0819322e; }
 .browser-shot .framed :deep(img) { width: 102.37%; margin: -1.185%; }
 .catalog { display: grid; flex: none; gap: var(--gap); --gap: clamp(2px, .48vh, 6px); position: relative; }
 .catalog button {
   padding: .4em .9em; text-align: left; border-radius: 7px; color: var(--muted);
-  font-size: clamp(14px, 1.1vw, 17px); transition: color .2s, background .2s;
+  font-size: clamp(14px, 1.1vw, 17px); transition: color .2s, background .2s, transform .22s var(--easing);
 }
 .catalog button:hover { color: var(--ink); }
+.catalog button:not([aria-pressed=true]):hover { transform: translateX(3px); }
 .catalog button[aria-pressed=true] { color: var(--accent); background: var(--tint); font-weight: 600; }
 @media (min-width: 1051px) {
   .catalog::before {

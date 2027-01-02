@@ -73,6 +73,7 @@ dialog {
 }
 dialog[open] { animation: pop .34s var(--spring); }
 dialog::backdrop { background: #10224359; }
+dialog[open]::backdrop { animation: backdrop-in .28s ease both; }
 .dialog-title, .menu-list > *, .link-line { display: flex; align-items: center; gap: 14px; }
 .dialog-title { justify-content: space-between; margin-bottom: 24px; }
 .dialog-title h2 { font-size: 23px; }
@@ -83,14 +84,18 @@ dialog::backdrop { background: #10224359; }
   border-radius: 50%;
   color: #475979;
   font-size: 18px;
+  transition: transform .32s var(--spring), background-color .22s;
 }
+.dialog-title button:hover { transform: rotate(90deg); }
 .menu-list { display: grid; gap: 9px; }
 .menu-list > * {
   border: 1px solid #dfe6f2;
   padding: 14px 16px;
   border-radius: 10px;
   text-align: left;
+  transition: background-color .22s ease, transform .25s var(--spring);
 }
+.menu-list > :is(a, button):hover { transform: translateX(3px); }
 .menu-list .icon { color: #2b4bad; font-size: 21px; }
 .menu-list > * > :last-child { margin-left: auto; }
 .menu-list > :hover, .dialog-title button:hover { background: #edf3ff; }
@@ -99,6 +104,7 @@ dialog::backdrop { background: #10224359; }
 .about a:hover { text-decoration: underline; }
 .link-line { flex-wrap: wrap; }
 @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+@keyframes backdrop-in { from { opacity: 0; } }
 @media (max-width: 760px) {
   :root { --bar: 56px; --rail: 0px; }
 }
