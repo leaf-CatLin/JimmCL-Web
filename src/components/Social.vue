@@ -35,19 +35,35 @@ const view = ref('私聊')
 <style scoped>
 .social { max-width: clamp(530px, calc(178dvh - 600px), 920px); }
 .examples { position: relative; padding-bottom: 4.5%; }
-.examples .photo { display: block; box-shadow: 0 12px 32px #08193224; border-radius: 8px; }
+.examples .photo {
+  display: block; box-shadow: 0 12px 32px #08193224; border-radius: 8px;
+  transition: transform .38s var(--spring), box-shadow .38s ease;
+}
+@media (hover: hover) {
+  .examples .photo:hover { transform: translateY(-5px) rotate(-.6deg); box-shadow: 0 20px 42px #08193238; }
+  .examples .chat:hover { transform: translateY(-5px) rotate(1deg); box-shadow: 0 20px 44px #10244548; }
+}
 .group { width: 79%; --slide-x: -35px; --slide-y: 8px; --order: 1; }
 .chat { position: absolute; width: 32%; right: 0; bottom: 0; --slide-x: 34px; --slide-y: 22px; }
 .examples .chat { --order: 4; box-shadow: 0 10px 36px #10244536; }
 .social-footer, .service, .views { display: flex; align-items: center; gap: 12px; }
 .social-footer { justify-content: space-between; margin-top: 25px; flex-wrap: wrap; --order: 6; }
-.service { color: var(--ink); font-weight: 600; }
+.service { color: var(--ink); font-weight: 600; transition: color .25s ease; }
 .service:hover { color: var(--accent); }
-.service img { width: 35px; }
+.service img { width: 35px; transition: transform .35s var(--spring); }
+.service:hover img { transform: rotate(-9deg) scale(1.12); }
 .service small { display: block; margin-top: 2px; font-weight: 400; font-size: 13px; color: var(--muted); }
 .views { gap: 3px; background: var(--sheet); border: 1px solid var(--line); padding: 3px; border-radius: 10px; }
-.views button { font-size: 14px; border-radius: 7px; padding: 6px 13px; color: var(--muted); }
-.views button[aria-pressed=true] { color: var(--accent); background: var(--tint); font-weight: 600; }
+.views button {
+  font-size: 14px; border-radius: 7px; padding: 6px 13px; color: var(--muted);
+  transition: color .25s ease, background-color .25s ease, transform .22s var(--spring);
+}
+.views button:not([aria-pressed=true]):hover { color: var(--ink); background: var(--tint); }
+.views button:active { transform: scale(.94); }
+.views button[aria-pressed=true] { color: var(--accent); background: var(--tint); font-weight: 600; animation: view-pick .32s var(--spring); }
+@keyframes view-pick {
+  from { transform: scale(.9); opacity: .55; }
+}
 @media (max-width: 550px) {
   .examples { padding-bottom: 19%; }
   .group { width: 94%; }

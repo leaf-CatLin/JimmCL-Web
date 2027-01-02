@@ -29,7 +29,12 @@ main > section {
   color: var(--ink);
   gap: .19em;
 }
-.intro h1 img { width: 1.04em; height: 1.04em; object-fit: contain; }
+.intro h1 img {
+  width: 1.04em;
+  height: 1.04em;
+  object-fit: contain;
+  animation: hero-mark-bob 3.8s ease-in-out infinite;
+}
 .intro h1 span { padding-right: .045em; }
 .intro p {
   margin: clamp(22px, 3.3vh, 38px) 0 clamp(34px, 5vh, 58px);
@@ -38,6 +43,8 @@ main > section {
   letter-spacing: .04em;
 }
 .primary-action {
+  position: relative;
+  overflow: hidden;
   border-radius: 14px;
   min-width: 193px;
   min-height: 57px;
@@ -49,14 +56,29 @@ main > section {
   font-weight: 600;
   letter-spacing: .045em;
   box-shadow: 0 6px 15px #2b4bad1f;
-  transition: transform .25s, background-color .25s;
+  transition: transform .25s, background-color .25s, box-shadow .3s ease;
 }
-.primary-action:hover { background: #203d99; transform: translateY(-2px); }
+.primary-action::before {
+  content: '';
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: -80%;
+  width: 42%;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 20%, #ffffff70 50%, transparent 80%);
+  transform: skewX(-22deg);
+  opacity: 0;
+}
+.primary-action:hover { background: #203d99; transform: translateY(-2px); box-shadow: 0 12px 26px #2b4bad45; }
+.primary-action:is(:hover, :focus-visible)::before { animation: action-shine .75s ease; }
 .primary-action:active { transform: scale(.98); }
-.primary-action .icon { font-size: 22px; }
+.primary-action .icon { font-size: 22px; transition: transform .32s var(--spring); }
+.primary-action:hover .icon { transform: translateY(3px) scale(1.06); }
 .compatibility { gap: 25px; margin-top: 18px; }
-.compatibility a { font-size: 14px; color: var(--muted); gap: 6px; padding-block: 6px; }
-.compatibility .icon { font-size: 17px; }
+.compatibility a { font-size: 14px; color: var(--muted); gap: 6px; padding-block: 6px; transition: color .25s ease; }
+.compatibility .icon { font-size: 17px; transition: transform .3s var(--spring); }
+.compatibility a:is(:hover, :focus-visible) .icon { transform: translateY(-2px) rotate(-6deg) scale(1.1); }
 .compatibility a:hover, .info-links a:hover, .end-links > :hover { color: var(--accent); }
 .explore {
   display: flex;
@@ -73,7 +95,18 @@ main > section {
 .explore .icon { font-size: 22px; }
 .explore .icon:last-child { font-size: 17px; animation: cue 2.1s ease-in-out infinite; }
 .explore:hover { color: var(--accent); }
+.explore .icon:first-child { transition: transform .3s var(--spring); }
+.explore:hover .icon:first-child { transform: translateY(-3px) scale(1.08); }
 @keyframes cue { 50% { transform: translateY(5px); } }
+@keyframes hero-mark-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-2.5deg); }
+}
+@keyframes action-shine {
+  0% { left: -80%; opacity: 0; }
+  12% { opacity: 1; }
+  100% { left: 140%; opacity: 0; }
+}
 
 .rail {
   position: fixed;
@@ -112,6 +145,9 @@ main > section {
 }
 .platform-links a:hover { background: var(--tint); color: var(--accent); }
 .platform-links .icon { font-size: 22px; }
+.platform-links .icon { transition: transform .3s var(--spring); }
+.platform-links a:hover .icon:first-child { transform: rotate(-7deg) scale(1.13); }
+.platform-links a:hover .icon:last-child { transform: translateY(2px) scale(1.1); }
 .platform-links .icon:last-child { margin-left: auto; font-size: 17px; color: var(--accent); }
 .info-links, .end-links {
   position: absolute;
@@ -148,6 +184,8 @@ main > section {
   .end-links { margin-top: clamp(16px, calc(14dvh - 85px), 40px); }
 }
 .end-links button .icon { margin-left: 3px; }
+.end-links button .icon { transition: transform .3s var(--spring); }
+.end-links button:hover .icon { transform: translateY(-3px); }
 /* During the wrap, only the two ends of the page move under the fixed bar. */
 main.returning { pointer-events: none; }
 .returning .chapter:last-child {

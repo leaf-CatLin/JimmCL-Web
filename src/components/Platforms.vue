@@ -79,6 +79,7 @@ defineExpose({ enter, step, hasStep })
   top: 48%;
   left: 50%;
   transform: translate(-50%, -50%);
+  transition: transform .55s var(--spring);
   width: min(53vw, calc(var(--screen) * .92), 960px);
 }
 .capture {
@@ -135,8 +136,16 @@ defineExpose({ enter, step, hasStep })
 }
 .systems button[aria-pressed=true] { color: #1c2c4d; transition-delay: .1s; }
 .systems button:focus-visible { outline-color: white; }
-.systems .icon { font-size: 20px; }
+.systems .icon { font-size: 20px; transition: transform .3s var(--spring); }
+.systems button[aria-pressed=true] .icon { animation: platform-icon-pop .38s var(--spring); }
+.systems button[aria-pressed=false]:hover .icon { transform: scale(1.14) rotate(-8deg); }
+@keyframes platform-icon-pop {
+  0% { transform: scale(.72) rotate(-14deg); }
+  62% { transform: scale(1.14) rotate(4deg); }
+  100% { transform: scale(1) rotate(0); }
+}
 @media (hover: hover) {
+  .window:hover { transform: translate(-50%, -50%) scale(1.015); }
   .systems button[aria-pressed=false]:hover { background: #ffffff1c; }
 }
 @media (max-aspect-ratio: 6/5) {

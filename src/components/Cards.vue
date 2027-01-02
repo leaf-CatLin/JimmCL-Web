@@ -175,10 +175,18 @@ function add(id: Card) {
 .crop {
   position: relative; overflow: hidden; border-radius: 1.05cqw;
   box-shadow: 0 0 0 1px var(--line), 0 2px 10px #081f480c; background: white; color: #303541;
+  transition: transform .34s var(--spring), box-shadow .34s ease;
 }
+@media (hover: hover) {
+  .real-card:hover .crop {
+    transform: translateY(-4px) scale(1.006);
+    box-shadow: 0 0 0 1px var(--edge), 0 15px 32px #163b7824;
+  }
+}
+.real-card:focus-within .crop { box-shadow: 0 0 0 1px var(--edge), 0 10px 26px #163b781c; }
 .capture { position: absolute; width: 177.3296%; left: -69.9583%; pointer-events: none; }
 [data-card=online] .capture { width: 116.442%; left: -13.073%; }
-.crop button { position: absolute; border-radius: 5px; }
+.crop button { position: absolute; border-radius: 5px; transition: background-color .22s ease; }
 .crop button:hover, .crop button:focus-visible { background-color: #2b4bad0d; outline-offset: -3px; }
 .handle { right: 1.7%; top: 1.5cqw; width: 6.6%; height: 6cqw; z-index: 1; cursor: grab; }
 .choose { right: 2.3%; bottom: 16%; height: 38%; width: 19%; }
@@ -196,11 +204,13 @@ function add(id: Card) {
 .crop .photo { inset: auto 2% 8% auto; opacity: 0; width: 16%; height: 17%; }
 .stage-footer { margin-top: clamp(11px, 1.9vh, 21px); display: flex; justify-content: center; }
 .advance, .add { height: clamp(42px, 6.8vh, 64px); display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--accent); }
-.advance span { width: 24px; height: 4px; border-radius: 4px; background: var(--edge); }
+.advance span { width: 24px; height: 4px; border-radius: 4px; background: var(--edge); transition: background-color .3s ease, box-shadow .3s ease; }
 .advance .on { background: var(--accent); }
+.advance:hover .on { box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent); }
 .advance small { margin-left: 6px; }
-.add { width: 100%; background: var(--sheet); box-shadow: var(--shadow); border: 1px solid var(--line); border-radius: 8px; animation: pop .34s .12s backwards; }
-.add:hover { background: var(--tint); }
+.add { width: 100%; background: var(--sheet); box-shadow: var(--shadow); border: 1px solid var(--line); border-radius: 8px; animation: pop .34s .12s backwards; transition: transform .28s var(--spring), background-color .25s, box-shadow .3s; }
+.add:hover { background: var(--tint); transform: translateY(-2px); box-shadow: 0 9px 22px #23396816; }
+.add:active { transform: scale(.985); }
 .sort-enter-active { animation: arrive .45s var(--spring); }
 .sort-leave-active { position: absolute; width: 100%; transition: opacity .17s; }
 .sort-leave-to { opacity: 0; }
