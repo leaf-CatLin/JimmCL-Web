@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import Panel from './Panel.vue'
+import { t } from '@/i18n'
 defineProps<{ src: string; alt: string; label?: string }>()
 const open = ref(false)
 </script>
 
 <template>
-  <button class="photo" type="button" :aria-label="'放大查看' + alt" @click="open = true">
+  <button class="photo" type="button" :aria-label="t('photo.zoom') + alt" @click="open = true">
     <span v-if="label">{{ label }}</span>
     <img v-else :src="src" :alt="alt" draggable="false" />
     <Panel v-if="open" :title="alt" @close="open = false">

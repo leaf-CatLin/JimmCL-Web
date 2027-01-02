@@ -9,10 +9,12 @@ import Platforms from '@/components/Platforms.vue'
 import Cards from '@/components/Cards.vue'
 import Resources from '@/components/Resources.vue'
 import Social from '@/components/Social.vue'
-import { releaseTag } from '@/downloads'
+import { detectPlatform, releaseTag } from '@/downloads'
 import { likelySupportsJimmclProtocol, protocolLinks } from '@/protocol'
+import { t } from '@/i18n'
 
 const systems = ['Windows', 'macOS', 'Linux'] as const
+const downloadOs = detectPlatform()
 const protocolAvailable = likelySupportsJimmclProtocol()
 const support = ref(false)
 const current = ref(0)
@@ -253,21 +255,21 @@ onBeforeUnmount(() => {
 <template>
   <TopBar :current="current" @navigate="go" @support="support = true" />
 
-  <aside class="rail" :class="{ open: current >= 2 }" :inert="current < 2" aria-label="下载启动器">
+  <aside class="rail" :class="{ open: current >= 2 }" :inert="current < 2" :aria-label="t('rail.label')">
     <div class="identity">
       <img src="../assets/logo.png" alt="" />
       <strong>JimmCL</strong>
       <a :href="'https://github.com/J1mmyGu0/JimmCL/releases/tag/' + releaseTag" target="_blank" rel="noopener">{{ releaseTag }}</a>
     </div>
     <div class="platform-links">
-      <RouterLink v-for="system in systems" :key="system" :aria-label="'下载 ' + system + ' 版'"
+      <RouterLink v-for="system in systems" :key="system" :aria-label="t('rail.downloadFor', { system })"
                   :to="{ name: 'download', query: { os: system } }">
         <Icon :name="system" />{{ system }}<Icon name="download" />
       </RouterLink>
     </div>
     <div class="info-links">
-      <RouterLink to="/tutorial">使用指南</RouterLink>
-      <RouterLink to="/about">关于</RouterLink>
+      <RouterLink to="/tutorial">{{ t('rail.tutorial') }}</RouterLink>
+      <RouterLink to="/about">{{ t('rail.about') }}</RouterLink>
     </div>
   </aside>
 
@@ -279,11 +281,11 @@ onBeforeUnmount(() => {
           <img src="../assets/logo.png" alt="" />
           <span>JimmCL</span>
         </h1>
-        <p class="enter">简洁顺手的 Minecraft 启动器</p>
+        <p class="enter">{{ t('hero.tagline') }}</p>
         <div class="hero-action enter">
-          <RouterLink class="primary-action" to="/download"><Icon name="download" />立即下载</RouterLink>
+          <RouterLink class="primary-action" :to="{ name: 'download', query: { os: downloadOs } }"><Icon name="download" />{{ t('hero.downloadNow') }}</RouterLink>
           <ProtocolLink v-if="protocolAvailable" class="hero-protocol" :href="protocolLinks.home"
-                        label="打开 JimmCL" aria-label="在 JimmCL 中打开启动页" />
+                        :label="t('hero.openApp')" :aria-label="t('hero.openAppAria')" />
         </div>
         <div class="compatibility enter">
           <RouterLink v-for="system in systems" :key="system" :to="{ name: 'download', query: { os: system } }">
@@ -292,11 +294,11 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <button class="explore" @click="go(1)">
-        <Icon name="mouse" /><span>向下滚动</span><Icon name="down" />
+        <Icon name="mouse" /><span>{{ t('hero.scrollDown') }}</span><Icon name="down" />
       </button>
     </section>
 
-    <section class="platforms" aria-label="跨平台桌面展示">
+    <section class="platforms" :aria-label="t('platforms.sectionLabel')">
       <Platforms ref="platforms" />
     </section>
     <section class="chapter" aria-labelledby="cards-title">
@@ -309,19 +311,19 @@ onBeforeUnmount(() => {
              @animationend.self="returning = false" @animationcancel.self="returning = false">
       <Social />
       <div class="end-links">
-        <RouterLink to="/about">关于 JimmCL</RouterLink>
-        <RouterLink to="/tutorial">使用指南</RouterLink>
-        <button @click="go(0)">回到顶部 <Icon name="up" /></button>
+        <RouterLink to="/about">{{ t('meta.about') }}</RouterLink>
+        <RouterLink to="/tutorial">{{ t('rail.tutorial') }}</RouterLink>
+        <button @click="go(0)">{{ t('home.backTop') }} <Icon name="up" /></button>
       </div>
     </section>
   </main>
-  <Panel v-if="support" title="支持 JimmCL" @close="support = false">
+  <Panel v-if="support" :title="t('header.supportTitle')" @close="support = false">
     <div class="menu-list">
       <a href="https://github.com/J1mmyGu0/JimmCL" target="_blank" rel="noopener">
-        <Icon name="star" />在 GitHub 上点亮 Star<Icon name="external" />
+        <Icon name="star" />{{ t('header.supportStar') }}<Icon name="external" />
       </a>
       <a href="https://github.com/J1mmyGu0/JimmCL/issues" target="_blank" rel="noopener">
-        <Icon name="users" />参与贡献<Icon name="external" />
+        <Icon name="users" />{{ t('header.supportContribute') }}<Icon name="external" />
       </a>
     </div>
   </Panel>

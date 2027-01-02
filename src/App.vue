@@ -2,6 +2,7 @@
 import Panel from './components/Panel.vue'
 import HomePage from './pages/HomePage.vue'
 import { useRoute, useRouter } from 'vue-router'
+import { t, type MessageKey } from './i18n'
 
 const route = useRoute()
 const router = useRouter()
@@ -9,7 +10,7 @@ const router = useRouter()
 
 <template>
   <HomePage />
-  <Panel v-if="route.meta.heading" :title="String(route.meta.heading)" @close="router.replace('/')">
+  <Panel v-if="route.meta.headingKey" :title="t(route.meta.headingKey as MessageKey)" @close="router.replace('/')">
     <RouterView />
   </Panel>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref, useId } from 'vue'
 import Icon from './Icon.vue'
+import { t } from '@/i18n'
 
 defineProps<{ title: string }>()
 const emit = defineEmits<{ close: [] }>()
@@ -20,7 +21,7 @@ function dismissOutside(e: MouseEvent) {
     <dialog ref="el" :aria-labelledby="id" @cancel.prevent="emit('close')" @click.self="dismissOutside">
       <div class="dialog-title">
         <h2 :id="id">{{ title }}</h2>
-        <button aria-label="关闭" @click="emit('close')"><Icon name="close" /></button>
+        <button :aria-label="t('common.close')" @click="emit('close')"><Icon name="close" /></button>
       </div>
       <slot />
     </dialog>

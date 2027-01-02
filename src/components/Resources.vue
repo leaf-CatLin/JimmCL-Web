@@ -4,6 +4,7 @@ import { useSlides } from '@/useSlides'
 import Photo from './Photo.vue'
 import ProtocolLink from './ProtocolLink.vue'
 import { likelySupportsJimmclProtocol, resourceProtocolUri, type ResourceProtocolKey } from '@/protocol'
+import { t, type MessageKey } from '@/i18n'
 import mods from '@/assets/launcher/mods.png'
 import wardrobe from '@/assets/launcher/wardrobe.png'
 import game from '@/assets/launcher/install.png'
@@ -26,7 +27,13 @@ const categories: { key: ResourceProtocolKey; image: string; title: string; sour
   { key: 'skin', image: wardrobe, title: '皮肤', source: 'LittleSkin', info: '把喜欢的造型放进自己的衣柜' },
 ]
 const { active, forward, enter, choose, step, hasStep } = useSlides(categories.length)
-const chosen = computed(() => categories[active.value]!)
+const localizedCategories = computed(() => categories.map(item => ({
+  ...item,
+  source: item.key === 'mod' ? t('resources.source.mod') : item.source,
+  title: t(`resources.cat.${item.key}` as MessageKey),
+  info: t(`resources.cat.${item.key}Info` as MessageKey),
+})))
+const chosen = computed(() => localizedCategories.value[active.value]!)
 const protocolAvailable = likelySupportsJimmclProtocol()
 const protocolHref = computed(() => resourceProtocolUri(chosen.value.key))
 function select(key: string) {
@@ -38,12 +45,12 @@ defineExpose({ select, enter, step, hasStep })
 <template>
   <div class="content resource-content" :class="{ reverse: !forward }">
     <div class="headline enter">
-      <h2 id="resources-title">不只下载游戏</h2>
-      <p>在启动器里找模组、整合包和玩家分享的世界</p>
+      <h2 id="resources-title">{{ t('resources.title') }}</h2>
+      <p>{{ t('resources.subtitle') }}</p>
     </div>
     <div class="showroom enter">
-      <div class="catalog" role="group" aria-label="资源分类" :style="{ '--index': active, '--count': categories.length }">
-        <button v-for="(item, i) in categories" :key="item.key" :aria-pressed="active === i" @click="choose(i)">
+      <div class="catalog" role="group" :aria-label="t('resources.catalogLabel')" :style="{ '--index': active, '--count': categories.length }">
+        <button v-for="(item, i) in localizedCategories" :key="item.key" :aria-pressed="active === i" @click="choose(i)">
           {{ item.title }}
         </button>
       </div>
@@ -59,7 +66,7 @@ defineExpose({ select, enter, step, hasStep })
         <p>{{ chosen.info }}</p>
       </div>
       <ProtocolLink v-if="protocolAvailable" class="resource-protocol" :href="protocolHref"
-                    :aria-label="'在 JimmCL 中打开' + chosen.title" />
+                    :aria-label="t('resources.openAria', { title: chosen.title })" />
     </div>
   </div>
 </template>

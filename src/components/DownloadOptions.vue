@@ -1,33 +1,93 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { mdiApple, mdiDownloadOutline, mdiLinux, mdiMicrosoftWindows, mdiOpenInNew } from '@mdi/js'
-import { linux, macOS, releaseTag, windows, type Architecture, type Platform } from '../downloads'
+import {
+  fetchDownloadInfo,
+  DownloadInfoError,
+  formatDownloadFormat,
+  formatDownloadSize,
+  platformToOs,
+  type Architecture,
+  type DownloadAsset,
+  type DownloadFormat,
+  type DownloadRelease,
+  type Platform,
+} from '../downloads'
 import ProtocolLink from './ProtocolLink.vue'
 import { likelySupportsJimmclProtocol, protocolLinks } from '@/protocol'
+import { locale, t, type MessageKey } from '@/i18n'
 
 const props = withDefaults(defineProps<{ initialPlatform?: Platform }>(), {
   initialPlatform: 'Windows',
 })
+const emit = defineEmits<{ change: [platform: Platform] }>()
 const platform = ref(props.initialPlatform)
-watch(() => props.initialPlatform, value => { platform.value = value })
+watch(() => props.initialPlatform, value => {
+  if (value !== platform.value) platform.value = value
+})
 
 const group = useId()
 const icons = { Windows: mdiMicrosoftWindows, macOS: mdiApple, Linux: mdiLinux }
 const macChip = ref<Architecture>('arm64')
 const linuxChip = ref<Architecture>('x64')
-const linuxFormat = ref<keyof typeof linux>('单文件 · AppImage')
+const linuxFormats = computed(() => (['appimage', 'deb', 'rpm', 'pkg.tar.zst', 'zip'] as DownloadFormat[])
+  .map(value => ({ value, label: t(`download.format.${value}` as MessageKey) })))
+const linuxFormat = ref<DownloadFormat>('appimage')
 const protocolAvailable = likelySupportsJimmclProtocol()
+const release = ref<DownloadRelease | null>(null)
+const loading = ref(true)
+const errorCode = ref<string | null>(null)
+const error = computed(() => errorCode.value ? t(`download.error.${errorCode.value}` as MessageKey) : '')
+const cacheHint = computed(() => {
+  if (!release.value) return undefined
+  const date = new Date(release.value.cachedAt)
+  const time = Number.isNaN(date.getTime()) ? release.value.cachedAt
+    : new Intl.DateTimeFormat(locale.value, { hour: '2-digit', minute: '2-digit' }).format(date)
+  return t('download.cacheHint', { time, minutes: Math.round(release.value.ttlSeconds / 60) })
+})
+let controller: AbortController | undefined
+let requestId = 0
 
-const file = computed(() => {
-  if (platform.value === 'macOS') return macOS[macChip.value]
-  if (platform.value === 'Linux') return linux[linuxFormat.value][linuxChip.value]
-  return windows
+const file = computed<DownloadAsset | null>(() => {
+  const assets = release.value?.assets ?? []
+  if (platform.value === 'Windows') return assets.find(item => item.format === 'exe') ?? assets.find(item => item.format === 'msi') ?? null
+  if (platform.value === 'macOS') return assets.find(item => item.arch === macChip.value && item.format === 'zip') ?? assets.find(item => item.format === 'dmg') ?? null
+  return assets.find(item => item.arch === linuxChip.value && item.format === linuxFormat.value) ?? null
+})
+
+async function load(target = platform.value) {
+  const id = ++requestId
+  controller?.abort()
+  controller = new AbortController()
+  release.value = null
+  errorCode.value = null
+  loading.value = true
+  try {
+    const result = await fetchDownloadInfo(platformToOs(target), { signal: controller.signal })
+    if (id === requestId && target === platform.value) release.value = result
+  } catch (reason) {
+    if (id !== requestId || (reason && typeof reason === 'object' && 'name' in reason && reason.name === 'AbortError')) return
+    errorCode.value = reason instanceof DownloadInfoError ? reason.code : 'server'
+  } finally {
+    if (id === requestId && target === platform.value) loading.value = false
+  }
+}
+
+watch(platform, (value, previous) => {
+  if (value === previous) return
+  emit('change', value)
+  void load(value)
+})
+onMounted(() => { void load(platform.value) })
+onBeforeUnmount(() => {
+  requestId++
+  controller?.abort()
 })
 </script>
 
 <template>
   <div class="download-options">
-    <div class="platforms" role="radiogroup" aria-label="操作系统">
+    <div class="platforms" role="radiogroup" :aria-label="t('download.platformsLabel')">
       <label v-for="(icon, name) in icons" :key="name">
         <input v-model="platform" type="radio" :name="group" :value="name">
         <span>
@@ -37,55 +97,64 @@ const file = computed(() => {
       </label>
     </div>
 
-    <label v-if="platform === 'macOS'" class="choice">
-      芯片
-      <select v-model="macChip">
-        <option value="arm64">Apple 芯片</option>
-        <option value="x64">Intel 处理器</option>
+      <label v-if="platform === 'macOS'" class="choice">
+        {{ t('download.chip') }}
+        <select v-model="macChip">
+          <option value="arm64">{{ t('download.appleChip') }}</option>
+          <option value="x64">{{ t('download.intelChip') }}</option>
       </select>
     </label>
     <template v-if="platform === 'Linux'">
       <label class="choice">
-        架构
+        {{ t('download.arch') }}
         <select v-model="linuxChip">
           <option value="x64">x64（x86_64）</option>
           <option value="arm64">ARM64（aarch64）</option>
         </select>
       </label>
       <label class="choice">
-        格式
+        {{ t('download.format') }}
         <select v-model="linuxFormat">
-          <option v-for="(_, label) in linux" :key="label" :value="label">{{ label }}</option>
+          <option v-for="item in linuxFormats" :key="item.value" :value="item.value">{{ item.label }}</option>
         </select>
       </label>
     </template>
 
     <p class="requirements">
-      <template v-if="platform === 'Windows'">Windows x64 · 需要 .NET 10</template>
-      <template v-else-if="platform === 'macOS'">应用尚未通过 Apple 公证</template>
-      <template v-else-if="file.format === 'AppImage'">运行前请在文件属性里允许执行</template>
-      <template v-else>已包含 .NET 10 运行时</template>
+      <template v-if="platform === 'Windows'">{{ t('download.reqWindows') }}</template>
+      <template v-else-if="platform === 'macOS'">{{ t('download.reqMac') }}</template>
+      <template v-else-if="file?.format === 'appimage'">{{ t('download.reqAppImage') }}</template>
+      <template v-else>{{ t('download.reqLinux') }}</template>
     </p>
 
-    <a class="primary" :href="file.url" aria-live="polite">
+    <a v-if="file && release" class="primary" :href="file.downloadUrl" :download="file.name" aria-live="polite">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="mdiDownloadOutline" /></svg>
-      下载 {{ file.format }}
-      <span>{{ file.size }}</span>
+      {{ t('download.downloading', { format: formatDownloadFormat(file.format), size: formatDownloadSize(file.size) }) }}
     </a>
+    <div v-else-if="loading" class="primary is-loading" role="status" aria-live="polite">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="mdiDownloadOutline" /></svg>
+      {{ t('download.loading') }}
+    </div>
+    <div v-else class="primary is-unavailable" aria-disabled="true">{{ t('download.unavailable') }}</div>
+    <p v-if="error" class="download-error" role="alert">
+      <span>{{ error }}</span>
+      <button type="button" @click="load(platform)">{{ t('download.retry') }}</button>
+    </p>
     <div v-if="platform === 'Windows' && protocolAvailable" class="protocol-card">
       <div class="protocol-copy">
-        <strong>已经安装过了？</strong>
-        <span>无需重新下载，直接唤醒已安装的 JimmCL。</span>
-        <small>需先正常运行过一次 Windows 版；若浏览器询问，请允许打开。</small>
+        <strong>{{ t('download.protocolHeading') }}</strong>
+        <span>{{ t('download.protocolCopy') }}</span>
+        <small>{{ t('download.protocolSmall') }}</small>
       </div>
       <ProtocolLink class="download-protocol" :href="protocolLinks.wake"
-                    label="打开 JimmCL" aria-label="打开已安装的 Windows 版 JimmCL" :notify="false" />
+                    :label="t('download.protocolLabel')" :aria-label="t('download.protocolAria')" :notify="false" />
     </div>
     <div class="links">
-      <span>{{ releaseTag }}</span>
-      <a :href="file.checksumUrl" target="_blank" rel="noopener">SHA-256</a>
+      <span :title="cacheHint">{{ release?.version ?? t('download.latestFallback') }}</span>
+      <RouterLink :to="{ name: 'download-log' }">{{ t('meta.downloadLog') }}</RouterLink>
+      <a v-if="file?.checksumUrl" :href="file.checksumUrl" target="_blank" rel="noopener">SHA-256</a>
       <a href="https://gitcode.com/J1mmyGu0/JimmCL/releases" target="_blank" rel="noopener">
-        GitCode 下载
+        {{ t('download.gitcode') }}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="mdiOpenInNew" /></svg>
       </a>
     </div>
@@ -196,7 +265,7 @@ a {
   font-weight: 600;
 }
 
-.primary:hover {
+a.primary:hover {
   background: #233e94;
 }
 
@@ -204,6 +273,31 @@ a {
   margin-left: 5px;
   font-size: 13px;
   font-weight: 400;
+}
+.primary.is-loading { background: #7188c5; cursor: progress; }
+.primary.is-loading svg { animation: download-wait 1.1s ease-in-out infinite; }
+.primary.is-unavailable { background: #9ba8bd; cursor: not-allowed; }
+.download-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  color: #963f3f;
+  background: #fff0f0;
+  font-size: 12.5px;
+}
+.download-error button {
+  flex: none;
+  color: #2b4bad;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@keyframes download-wait {
+  0%, 100% { transform: translateY(-1px); opacity: .72; }
+  50% { transform: translateY(3px); opacity: 1; }
 }
 .protocol-card {
   display: grid;

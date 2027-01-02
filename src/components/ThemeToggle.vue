@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { mdiMoonWaningCrescent, mdiWeatherSunny } from '@mdi/js'
+import { t } from '@/i18n'
 
 const key = 'jimmcl-web-theme-v2'
 const system = window.matchMedia('(prefers-color-scheme: dark)')
@@ -22,7 +23,7 @@ watch(dark, value => {
   document.documentElement.dataset.theme = value ? 'Dark' : 'Light'
 }, { immediate: true })
 
-const label = computed(() => dark.value ? '切换到浅色模式' : '切换到深色模式')
+const label = computed(() => dark.value ? t('theme.toLight') : t('theme.toDark'))
 function toggle() {
   system.removeEventListener('change', followSystem)
   dark.value = !dark.value

@@ -1,37 +1,43 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import Photo from './Photo.vue'
 import ProtocolLink from './ProtocolLink.vue'
 import { likelySupportsJimmclProtocol, protocolLinks } from '@/protocol'
+import { t, type MessageKey } from '@/i18n'
 import group from '@/assets/launcher/group.png'
 import members from '@/assets/launcher/buddies.png'
 import chat from '@/assets/launcher/chat.png'
 
-const view = ref('私聊')
+const view = ref<'private' | 'friends'>('private')
 const protocolAvailable = likelySupportsJimmclProtocol()
+const views = computed(() => [
+  { id: 'private' as const, label: t('social.view.private') },
+  { id: 'friends' as const, label: t('social.view.friends') },
+])
+const viewLabel = computed(() => t(`social.view.${view.value}` as MessageKey))
 </script>
 
 <template>
   <div class="content social">
     <div class="headline enter">
-      <h2 id="social-title">今晚谁在玩</h2>
-      <p>看看谁在线，发条私信或申请加入好友的世界</p>
+      <h2 id="social-title">{{ t('social.title') }}</h2>
+      <p>{{ t('social.subtitle') }}</p>
     </div>
     <div class="examples">
-      <Photo class="group enter" :src="group" alt="JimmCL 社交群组" />
-      <Photo class="chat enter" :key="view" :src="view === '私聊' ? chat : members" :alt="'JimmCL ' + view" />
+      <Photo class="group enter" :src="group" :alt="t('social.groupAlt')" />
+      <Photo class="chat enter" :key="view" :src="view === 'private' ? chat : members" :alt="'JimmCL ' + viewLabel" />
     </div>
     <div class="social-footer enter">
       <a href="https://www.radmin-lan.cn/" class="service" target="_blank" rel="noopener">
         <img alt="" src="../assets/radmin.png">
-        <span>小蓝盾 Radmin LAN<small>同一可信网络 · 仅 Windows · Beta</small></span>
+        <span>{{ t('social.serviceName') }} <small>{{ t('social.serviceHint') }}</small></span>
       </a>
       <div class="social-controls">
         <ProtocolLink v-if="protocolAvailable" class="social-protocol" :href="protocolLinks.friends"
-                      label="打开好友页" aria-label="在 JimmCL 中打开好友页面" />
-        <div class="views" role="group" aria-label="社交实机窗口">
-          <button v-for="item in ['私聊','好友列表']" :key="item" :aria-pressed="view === item" @click="view = item">
-            {{ item }}
+                      :label="t('social.openLabel')" :aria-label="t('social.openAria')" />
+        <div class="views" role="group" :aria-label="t('social.viewsLabel')">
+          <button v-for="item in views" :key="item.id" :aria-pressed="view === item.id" @click="view = item.id">
+            {{ item.label }}
           </button>
         </div>
       </div>

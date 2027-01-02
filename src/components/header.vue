@@ -1,14 +1,17 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import Icon from './Icon.vue'
+import LanguageToggle from './LanguageToggle.vue'
 import ThemeToggle from './ThemeToggle.vue'
+import { locale, t } from '@/i18n'
 
-const pages = [
-  { name: '概览', icon: 'play' },
-  { name: '平台', icon: 'platforms' },
-  { name: '卡片', icon: 'cards' },
-  { name: '资源', icon: 'download' },
-  { name: '社交', icon: 'users' },
-] as const
+const pages = computed(() => [
+  { name: t('header.overview'), icon: 'play' },
+  { name: t('header.platforms'), icon: 'platforms' },
+  { name: t('header.cards'), icon: 'cards' },
+  { name: t('header.resources'), icon: 'download' },
+  { name: t('header.social'), icon: 'users' },
+] as const)
 defineProps<{ current: number }>()
 const emit = defineEmits<{ navigate: [index: number], support: [] }>()
 
@@ -41,17 +44,17 @@ const layers = [
 </script>
 
 <template>
-  <header class="topbar">
+  <header class="topbar" :class="{ 'is-en': locale === 'en' }">
     <div aria-hidden="true" class="snow">
       <i v-for="(layer, i) in layers" :key="i" :style="layer" />
     </div>
-    <button class="wordmark" aria-label="JimmCL 首页" @click="emit('navigate', 0)">
+    <button class="wordmark" :aria-label="t('header.homeLabel')" @click="emit('navigate', 0)">
       <span class="brand-art" aria-hidden="true">
         <img class="prefix" alt="" src="../assets/PCL-prefix.svg" />
         <img alt="JimmCL" src="../assets/JimmCL.svg" />
       </span>
     </button>
-    <nav aria-label="页面导航">
+    <nav :aria-label="t('header.navLabel')">
       <button v-for="(page, index) in pages" :key="page.name" type="button" :aria-label="page.name"
               :aria-current="index === current ? 'location' : undefined"
               :class="{ active: index === current }"
@@ -63,7 +66,8 @@ const layers = [
       <a href="https://github.com/J1mmyGu0/JimmCL" aria-label="GitHub" target="_blank" rel="noopener">
         <Icon name="GitHub" /><span>GitHub</span>
       </a>
-      <button aria-label="赞助" @click="emit('support')"><Icon name="heart" /><span>赞助</span></button>
+      <button :aria-label="t('header.sponsor')" @click="emit('support')"><Icon name="heart" /><span>{{ t('header.sponsor') }}</span></button>
+      <LanguageToggle />
       <ThemeToggle />
     </div>
   </header>
@@ -188,7 +192,14 @@ nav button.active { color: #2b4bad; background: white; }
     background-color .3s ease;
 }
 .actions > a { --expanded: 98px; --label-width: 49px; }
-.actions > button:not(.theme-toggle) { --expanded: 78px; --label-width: 30px; }
+.actions > button:not(.theme-toggle):not(.language-toggle) { --expanded: 78px; --label-width: 30px; }
+/* English labels are wider than the two-character CJK captions. */
+.topbar.is-en nav button:nth-child(1) { --caption-width: 66px; --expanded: 128px; }
+.topbar.is-en nav button:nth-child(2) { --caption-width: 67px; --expanded: 129px; }
+.topbar.is-en nav button:nth-child(3) { --caption-width: 40px; --expanded: 102px; }
+.topbar.is-en nav button:nth-child(4) { --caption-width: 70px; --expanded: 132px; }
+.topbar.is-en nav button:nth-child(5) { --caption-width: 42px; --expanded: 104px; }
+.topbar.is-en .actions > button:not(.theme-toggle):not(.language-toggle) { --expanded: 100px; --label-width: 58px; }
 .actions > * > span {
   display: block;
   width: 0;
@@ -218,16 +229,16 @@ nav button.active .icon { animation: nav-pop .42s var(--spring); }
     gap: 8px;
   }
   nav button:is(:hover, :focus-visible) .caption {
-    width: 30px;
+    width: var(--caption-width, 30px);
     opacity: 1;
   }
   nav button:is(:hover, :focus-visible) .icon { transform: scale(1.12) rotate(-5deg); }
 }
 .actions { justify-self: end; gap: 12px; margin-right: -10px; }
 .actions a .icon { font-size: 21px; }
-.actions a .icon, .actions > button:not(.theme-toggle) > .icon { transition: transform .32s var(--spring), color .25s ease; }
+.actions a .icon, .actions > button:not(.theme-toggle):not(.language-toggle) > .icon { transition: transform .32s var(--spring), color .25s ease; }
 .actions a:is(:hover, :focus-visible) .icon { transform: rotate(-10deg) scale(1.12); }
-.actions > button:not(.theme-toggle):is(:hover, :focus-visible) > .icon { color: #ffd1dc; animation: heart-beat .72s ease-in-out; }
+.actions > button:not(.theme-toggle):not(.language-toggle):is(:hover, :focus-visible) > .icon { color: #ffd1dc; animation: heart-beat .72s ease-in-out; }
 @keyframes heart-beat {
   0%, 100% { transform: scale(1); }
   25% { transform: scale(1.24); }
@@ -238,12 +249,12 @@ nav button.active .icon { animation: nav-pop .42s var(--spring); }
 /* GitHub 与赞助同样默认只露出图标，悬停或键盘聚焦时才展开文字。 */
 @media (min-width: 701px) {
   .actions > a:is(:hover, :focus-visible),
-  .actions > button:not(.theme-toggle):is(:hover, :focus-visible) {
+  .actions > button:not(.theme-toggle):not(.language-toggle):is(:hover, :focus-visible) {
     width: var(--expanded);
     gap: 8px;
   }
   .actions > a:is(:hover, :focus-visible) > span,
-  .actions > button:not(.theme-toggle):is(:hover, :focus-visible) > span {
+  .actions > button:not(.theme-toggle):not(.language-toggle):is(:hover, :focus-visible) > span {
     width: var(--label-width);
     opacity: 1;
   }
@@ -259,6 +270,9 @@ nav button:active, .actions > :active { background: #f3f6fc78; }
 @media (min-width: 701px) and (max-width: 835px) {
   .wordmark { --word: 92px; --fit: .69; }
 }
+@media (min-width: 701px) and (max-width: 1050px) {
+  .topbar.is-en .actions { margin-right: -14px; }
+}
 @media (max-width: 700px) {
   .topbar { padding: 0 14px; }
   .wordmark { --word: 80px; }
@@ -273,21 +287,29 @@ nav button:active, .actions > :active { background: #f3f6fc78; }
   .wordmark { --fit: .595; }
   .topbar { grid-template-columns: minmax(0,1fr) auto minmax(max-content,1fr); }
 }
-@media (max-width: 448px) {
+@media (max-width: 480px) {
   .topbar { padding-inline: 9px; }
   .actions > * { width: 32px; }
   nav { --collapsed: 37px; }
 }
+@media (max-width: 430px) {
+  .actions > * { width: 29px; }
+}
 @media (max-width: 410px) {
   .wordmark { --word: 68px; }
   nav { --collapsed: 34px; }
-  .actions > * { width: 31px; }
+  .actions > * { width: 28px; }
 }
-@media (max-width: 360px) {
+@media (max-width: 380px) {
   .topbar { padding-inline: 7px; }
   .wordmark { --word: 59px; }
   nav { --collapsed: 30px; --gap: 1px; }
   .actions > * { width: 28px; }
   .topbar .icon { font-size: 18px; }
+}
+@media (max-width: 338px) {
+  .wordmark { --word: 54px; }
+  nav { --collapsed: 28px; }
+  .actions > * { width: 26px; }
 }
 </style>

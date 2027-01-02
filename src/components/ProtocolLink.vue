@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, useAttrs } from 'vue'
 import Icon from './Icon.vue'
+import { t } from '@/i18n'
 
 defineOptions({ inheritAttrs: false })
 const attrs = useAttrs()
@@ -10,7 +11,6 @@ const props = withDefaults(defineProps<{
   ariaLabel?: string
   notify?: boolean
 }>(), {
-  label: '在 JimmCL 中打开',
   notify: true,
 })
 
@@ -34,9 +34,9 @@ onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <template>
-  <a v-bind="attrs" class="protocol-link" :href="href" :aria-label="ariaLabel ?? label" @click="announce">
+  <a v-bind="attrs" class="protocol-link" :href="href" :aria-label="ariaLabel ?? label ?? t('protocol.defaultLabel')" @click="announce">
     <span class="protocol-mark"><Icon name="play" /></span>
-    <span><slot>{{ label }}</slot></span>
+    <span><slot>{{ label ?? t('protocol.defaultLabel') }}</slot></span>
     <Icon name="external" class="protocol-arrow" />
   </a>
   <Teleport to="body">
@@ -44,10 +44,10 @@ onBeforeUnmount(() => clearTimeout(timer))
       <div v-if="requested" class="protocol-toast" role="status" aria-live="polite">
         <span class="protocol-toast-mark"><Icon name="check" /></span>
         <span>
-          <strong>已向系统发送打开请求</strong>
-          <small>若浏览器询问，请允许打开 JimmCL。没有反应时，请先安装并运行一次 Windows 版。</small>
+          <strong>{{ t('protocol.toastTitle') }}</strong>
+          <small>{{ t('protocol.toastBody') }}</small>
         </span>
-        <button type="button" aria-label="关闭提示" @click="dismiss"><Icon name="close" /></button>
+        <button type="button" :aria-label="t('protocol.toastClose')" @click="dismiss"><Icon name="close" /></button>
       </div>
     </Transition>
   </Teleport>
