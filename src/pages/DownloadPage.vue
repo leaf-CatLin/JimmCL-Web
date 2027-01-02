@@ -1,9 +1,19 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import DownloadOptions from '@/components/DownloadOptions.vue'
+import type { Platform } from '@/downloads'
+
+const route = useRoute()
+const platform = computed<Platform>(() => {
+  const os = route.query.os
+  if (os === 'macOS' || os === 'Linux' || os === 'Windows') return os
+  if (/Mac/i.test(navigator.platform)) return 'macOS'
+  if (/Linux/i.test(navigator.platform) && !/Android/i.test(navigator.userAgent)) return 'Linux'
+  return 'Windows'
+})
 </script>
 
 <template>
-  <section class="page">
-    <h1>下载</h1>
-    <p>下载页内容写在 src/pages/DownloadPage.vue 中。</p>
-  </section>
+  <DownloadOptions :initial-platform="platform" />
 </template>

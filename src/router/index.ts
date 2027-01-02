@@ -1,46 +1,21 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-
-const DEFAULT_TITLE = 'Jimm Craft Launcher'
-
-const routes: RouteRecordRaw[] = [
-  {
-    path: '/',
-    name: 'home',
-    component: () => import('@/pages/HomePage.vue'),
-    meta: { title: DEFAULT_TITLE },
-  },
-  {
-    path: '/about',
-    name: 'about',
-    component: () => import('@/pages/AboutPage.vue'),
-    meta: { title: `关于 - ${DEFAULT_TITLE}` },
-  },
-  {
-    path: '/tutorial',
-    name: 'tutorial',
-    component: () => import('@/pages/TutorialPage.vue'),
-    meta: { title: `教程 - ${DEFAULT_TITLE}` },
-  },
-  {
-    path: '/download',
-    name: 'download',
-    component: () => import('@/pages/DownloadPage.vue'),
-    meta: { title: `下载 - ${DEFAULT_TITLE}` },
-  },
-  {
-    path: '/:pathMatch(.*)*',
-    redirect: '/',
-  },
-]
+import { createRouter, createWebHistory, createMemoryHistory } from 'vue-router'
+import AboutPage from '@/pages/AboutPage.vue'
+import DownloadPage from '@/pages/DownloadPage.vue'
+import TutorialPage from '@/pages/TutorialPage.vue'
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes,
-  scrollBehavior: () => ({ top: 0 }),
+  history: location.protocol === 'file:' ? createMemoryHistory() : createWebHistory(import.meta.env.BASE_URL),
+  routes: [
+    { path: '/', name: 'home', children: [] },
+    { path: '/about', name: 'about', component: AboutPage, meta: { heading: '关于 JimmCL' } },
+    { path: '/tutorial', name: 'tutorial', component: TutorialPage, meta: { heading: '开始使用' } },
+    { path: '/download', name: 'download', component: DownloadPage, meta: { heading: '下载 JimmCL' } },
+    { path: '/:pathMatch(.*)*', redirect: '/' },
+  ],
 })
 
-router.afterEach((to) => {
-  document.title = typeof to.meta.title === 'string' ? to.meta.title : DEFAULT_TITLE
+router.afterEach(to => {
+  document.title = to.meta.heading ? String(to.meta.heading) : 'JimmCL · Minecraft 启动器'
 })
 
 export default router
