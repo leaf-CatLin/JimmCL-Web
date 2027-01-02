@@ -75,6 +75,26 @@ main > section {
 .primary-action:active { transform: scale(.98); }
 .primary-action .icon { font-size: 22px; transition: transform .32s var(--spring); }
 .primary-action:hover .icon { transform: translateY(3px) scale(1.06); }
+.hero-action { gap: 12px; flex-wrap: wrap; }
+.hero-action .protocol-link.hero-protocol {
+  min-height: 50px;
+  padding: 4px 16px 4px 11px;
+  border-color: #cad8f3;
+  border-radius: 12px;
+  background: #ffffffe0;
+  color: #203c80;
+  font-size: 15px;
+  box-shadow: 0 6px 15px #2b4bad12;
+  backdrop-filter: blur(8px);
+}
+.hero-action .protocol-link.hero-protocol .protocol-mark { width: 28px; height: 28px; background: #eaf0ff; color: #2b4bad; }
+.hero-action .protocol-link.hero-protocol:hover {
+  transform: translateY(-2px);
+  border-color: #9bb4e6;
+  background: white;
+  box-shadow: 0 12px 26px #2b4bad28;
+}
+.hero-action .protocol-link.hero-protocol:hover .protocol-mark { background: #2b4bad; color: white; }
 .compatibility { gap: 25px; margin-top: 18px; }
 .compatibility a { font-size: 14px; color: var(--muted); gap: 6px; padding-block: 6px; transition: color .25s ease; }
 .compatibility .icon { font-size: 17px; transition: transform .3s var(--spring); }
@@ -260,6 +280,8 @@ main .in-view .enter {
   .intro h1 { font-size: clamp(54px, 14vw, 83px); }
   .intro p { font-size: clamp(15px, 4.2vw, 21px); letter-spacing: 0; }
   .primary-action { font-size: 16px; min-width: 168px; min-height: 50px; border-radius: 12px; }
+  .hero-action { gap: 10px; }
+  .hero-action .protocol-link.hero-protocol { min-height: 50px; padding: 4px 13px 4px 9px; font-size: 14px; }
   .compatibility { gap: 15px; }
   .compatibility a { font-size: 13px; }
 }
@@ -268,6 +290,9 @@ main .in-view .enter {
   .intro h1 { font-size: 50px; }
   .intro p { margin: 12px 0 18px; font-size: 16px; }
   .primary-action { min-height: 42px; font-size: 15px; min-width: 151px; }
+  .hero-action { gap: 8px; }
+  .hero-action .protocol-link.hero-protocol { min-height: 42px; padding: 3px 11px 3px 7px; font-size: 13.5px; }
+  .hero-action .protocol-link.hero-protocol .protocol-mark { width: 25px; height: 25px; }
   .compatibility { margin-top: 9px; }
   .explore { bottom: 14px; flex-direction: row; }
   .explore .icon:first-child { display: none; }

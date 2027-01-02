@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import Panel from './Panel.vue'
 import Photo from './Photo.vue'
+import { locale, t, type MessageKey } from '@/i18n'
 import home from '@/assets/launcher/home.png'
 import picker from '@/assets/launcher/cards-wide.png'
 import editor from '@/assets/launcher/editor.png'
@@ -14,29 +15,37 @@ defineEmits<{ resource: [id: string] }>()
 // These viewports show the original desktop pixels. The coordinates are measured
 // on the 1275 × 933 home capture and the 3× compact capture, respectively.
 const items = {
-  version: { label: '当前版本', y: 125, h: 135 },
-  shortcuts: { label: '快捷入口', y: 283, h: 176 },
-  note: { label: '树屋小队的备忘', y: 481, h: 120 },
-  online: { label: '在线好友', y: 307, h: 159 },
-  custom: { label: '自定义卡片', y: 481, h: 120 },
+  version: { y: 125, h: 135 },
+  shortcuts: { y: 283, h: 176 },
+  note: { y: 481, h: 120 },
+  online: { y: 307, h: 159 },
+  custom: { y: 481, h: 120 },
 }
 type Card = keyof typeof items
+const cardLabel = (id: Card) => t(`cards.card.${id}` as MessageKey)
 const cards = ref<Card[]>(['version', 'shortcuts', 'note'])
 const available = computed(() => (Object.keys(items) as Card[]).filter(key => !cards.value.includes(key)))
-const shortcuts = { game: '下载游戏', mod: '下载 Mod', pack: '整合包', world: '世界' }
-const versions = ['Fabric 26.3', '原版 26.3', 'NeoForge 1.21.1']
-const version = ref(versions[0])
-const note = ref('在出生点集合，记得带上梯子、火把和一组云杉木板。')
+const shortcuts = computed(() => ({
+  game: t('cards.quick.game'), mod: t('cards.quick.mod'), pack: t('cards.quick.pack'), world: t('cards.quick.world'),
+}))
+const versions = computed(() => ['Fabric 26.3', t('cards.versionVanilla'), 'NeoForge 1.21.1'])
+const version = ref(0)
+const note = ref(t('cards.noteDefault'))
 const edited = ref(false)
-const custom = ref('把自己的想法写在这里')
+const custom = ref(t('cards.customDefault'))
+const customEdited = ref(false)
 const input = ref('')
 const selected = ref<Card>('version')
 const drag = ref<Card>()
-const titles = { add: '添加卡片', version: '选择版本', edit: '编辑卡片', rearrange: '调整卡片' }
+const titles = { add: 'cards.panel.add', version: 'cards.panel.version', edit: 'cards.panel.edit', rearrange: 'cards.panel.rearrange' } as const
 const panel = ref<keyof typeof titles>()
 const shown = ref(1)
 const complete = computed(() => shown.value >= cards.value.length)
 const visible = computed(() => cards.value.slice(0, shown.value))
+watch(locale, () => {
+  if (!edited.value) note.value = t('cards.noteDefault')
+  if (!customEdited.value) custom.value = t('cards.customDefault')
+})
 
 function enter(back: boolean) {
   shown.value = back ? cards.value.length : Math.min(1, cards.value.length)
@@ -77,7 +86,10 @@ function save() {
   if (selected.value === 'note') {
     note.value = input.value.trim()
     edited.value = true
-  } else custom.value = input.value.trim()
+  } else {
+    custom.value = input.value.trim()
+    customEdited.value = true
+  }
   if (!cards.value.includes(selected.value)) {
     cards.value.push(selected.value)
     shown.value = cards.value.length
@@ -95,70 +107,70 @@ function add(id: Card) {
 <template>
   <div class="content card-content">
     <div class="headline enter">
-      <h2 id="cards-title">把常用的放在手边</h2>
+      <h2 id="cards-title">{{ t('cards.title') }}</h2>
       <div class="card-caption">
         <p aria-live="polite">
-          <template v-if="!complete">向下滚动查看下一张卡片</template>
-          <template v-else>拖动卡片排序，点开备忘就能改</template>
+          <template v-if="!complete">{{ t('cards.hint.next') }}</template>
+          <template v-else>{{ t('cards.hint.ready') }}</template>
         </p>
-        <Photo :src="home" alt="JimmCL 主页" label="查看实机图" />
+        <Photo :src="home" :alt="t('cards.photoAlt')" :label="t('cards.viewLive')" />
       </div>
     </div>
     <div class="stack">
       <TransitionGroup name="sort" tag="div" class="cards" @before-leave="pinLeavingCard">
         <article v-for="(id, index) in visible" :key="id" class="real-card"
-                 :aria-label="items[id].label" :data-card="id"
+                 :aria-label="cardLabel(id)" :data-card="id"
                  @dragover.prevent @drop.prevent="drag && move(drag, index)">
           <div class="crop" :style="{aspectRatio: (id === 'online' ? 742 : 719) + '/' + items[id].h}">
-            <img class="capture" :src="id === 'online' ? friends : home" :alt="items[id].label"
+            <img class="capture" :src="id === 'online' ? friends : home" :alt="cardLabel(id)"
                  :style="{top: -100 * items[id].y / items[id].h + '%'}" draggable="false" />
-            <button class="handle" draggable="true" :aria-label="'调整' + items[id].label" title="拖动排序或点击调整"
+            <button class="handle" draggable="true" :aria-label="t('cards.handleLabel', { label: cardLabel(id) })" :title="t('cards.handle')"
                     @dragstart="drag = id" @dragend="drag = undefined"
                     @click="selected = id; panel = 'rearrange'" />
             <template v-if="id === 'version'">
-              <div v-if="version !== versions[0]" class="override">
-                <img :src="version === versions[1] ? grass : neo" alt="">{{ version }}
+              <div v-if="version !== 0" class="override">
+                <img :src="version === 1 ? grass : neo" alt="">{{ versions[version] }}
               </div>
-              <button class="choose" aria-label="选择版本" @click="panel = 'version'" />
+              <button class="choose" :aria-label="t('cards.chooseVersion')" @click="panel = 'version'" />
             </template>
             <div v-else-if="id === 'shortcuts'" class="quick">
               <button v-for="(label, key) in shortcuts" :key="key" :aria-label="label" @click="$emit('resource', key)" />
             </div>
-            <button v-else-if="id === 'note' || id === 'custom'" class="edit" aria-label="编辑内容" @click="edit(id)">
-              <span v-if="id === 'custom'" class="custom-title">自定义卡片</span>
+            <button v-else-if="id === 'note' || id === 'custom'" class="edit" :aria-label="t('cards.editContent')" @click="edit(id)">
+              <span v-if="id === 'custom'" class="custom-title">{{ cardLabel('custom') }}</span>
               <span v-if="id === 'custom' || edited" class="override">{{ id === 'note' ? note : custom }}</span>
             </button>
-            <Photo v-else :src="friends" alt="在线好友" label="查看好友" />
+            <Photo v-else :src="friends" :alt="cardLabel('online')" :label="t('cards.viewFriends')" />
           </div>
         </article>
       </TransitionGroup>
       <div class="stage-footer">
-        <button v-if="!complete" class="advance" aria-label="显示下一张卡片" @click="step(1)">
+        <button v-if="!complete" class="advance" :aria-label="t('cards.advance')" @click="step(1)">
           <span v-for="i in cards.length" :key="i" :class="{ on: i <= shown }" />
           <small>{{ shown }} / {{ cards.length }}</small>
         </button>
-        <button v-else-if="available.length" class="add" @click="panel = 'add'">＋ 添加卡片</button>
+        <button v-else-if="available.length" class="add" @click="panel = 'add'">{{ t('cards.add') }}</button>
       </div>
     </div>
-    <Panel v-if="panel" :title="titles[panel]" @close="panel = undefined">
+    <Panel v-if="panel" :title="t(titles[panel])" @close="panel = undefined">
       <div v-if="panel === 'add'" class="menu-list">
-        <Photo :src="picker" alt="启动器添加卡片窗口" />
-        <button v-for="key in available" :key="key" @click="add(key)">{{ items[key].label }}<span>＋</span></button>
+        <Photo :src="picker" :alt="t('cards.pickerAlt')" />
+        <button v-for="key in available" :key="key" @click="add(key)">{{ cardLabel(key) }}<span>＋</span></button>
       </div>
       <div v-else-if="panel === 'rearrange'" class="menu-list">
-        <button v-if="cards.indexOf(selected) > 0" @click="move(selected, cards.indexOf(selected) - 1)">上移</button>
-        <button v-if="cards.indexOf(selected) < shown - 1" @click="move(selected, cards.indexOf(selected) + 1)">下移</button>
-        <button @click="hide">移除卡片</button>
+        <button v-if="cards.indexOf(selected) > 0" @click="move(selected, cards.indexOf(selected) - 1)">{{ t('cards.moveUp') }}</button>
+        <button v-if="cards.indexOf(selected) < shown - 1" @click="move(selected, cards.indexOf(selected) + 1)">{{ t('cards.moveDown') }}</button>
+        <button @click="hide">{{ t('cards.remove') }}</button>
       </div>
       <div v-else-if="panel === 'version'" class="menu-list">
-        <button v-for="name in versions" :key="name" @click="version = name; panel = undefined">
-          {{ name }}<span v-if="name === version">当前</span>
+        <button v-for="(name, index) in versions" :key="name" @click="version = index; panel = undefined">
+          {{ name }}<span v-if="index === version">{{ t('cards.current') }}</span>
         </button>
       </div>
       <form v-else @submit.prevent="save">
-        <textarea v-model="input" aria-label="卡片内容" maxlength="46" rows="3" autofocus />
-        <div class="form-actions"><Photo :src="editor" alt="JimmCL 自定义卡片" label="查看编辑器实机图" />
-          <button type="submit" :disabled="!input.trim()">保存</button>
+        <textarea v-model="input" :aria-label="t('cards.cardContent')" maxlength="46" rows="3" autofocus />
+        <div class="form-actions"><Photo :src="editor" :alt="t('cards.editorAlt')" :label="t('cards.viewEditor')" />
+          <button type="submit" :disabled="!input.trim()">{{ t('cards.save') }}</button>
         </div>
       </form>
     </Panel>

@@ -112,6 +112,9 @@ dialog[open]::backdrop { animation: backdrop-in .28s ease both; }
   :root { --bar: 52px; }
   html { scroll-snap-type: y proximity; }
 }
+@media (max-height: 475px) {
+  dialog:has(.download-options) { padding: 16px 22px; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-snap-type: y proximity; }
 }

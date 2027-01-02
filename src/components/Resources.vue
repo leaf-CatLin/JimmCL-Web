@@ -2,6 +2,9 @@
 import { computed } from 'vue'
 import { useSlides } from '@/useSlides'
 import Photo from './Photo.vue'
+import ProtocolLink from './ProtocolLink.vue'
+import { likelySupportsJimmclProtocol, resourceProtocolUri, type ResourceProtocolKey } from '@/protocol'
+import { t, type MessageKey } from '@/i18n'
 import mods from '@/assets/launcher/mods.png'
 import wardrobe from '@/assets/launcher/wardrobe.png'
 import game from '@/assets/launcher/install.png'
@@ -12,7 +15,7 @@ import world from '@/assets/launcher/world.png'
 import data from '@/assets/launcher/datapack.png'
 import plugin from '@/assets/launcher/plugin.png'
 
-const categories = [
+const categories: { key: ResourceProtocolKey; image: string; title: string; source: string; info: string }[] = [
   { key: 'game', image: game, title: '游戏本体', source: 'Minecraft', info: '选好版本后搭配 Fabric 或 NeoForge' },
   { key: 'mod', image: mods, title: 'Mod', source: 'Modrinth · CurseForge · 构筑者', info: '按游戏版本和加载器筛选模组' },
   { key: 'pack', image: pack, title: '整合包', source: 'Modrinth · CurseForge', info: '把一整套模组和配置装进独立的游戏版本' },
@@ -24,7 +27,15 @@ const categories = [
   { key: 'skin', image: wardrobe, title: '皮肤', source: 'LittleSkin', info: '把喜欢的造型放进自己的衣柜' },
 ]
 const { active, forward, enter, choose, step, hasStep } = useSlides(categories.length)
-const chosen = computed(() => categories[active.value]!)
+const localizedCategories = computed(() => categories.map(item => ({
+  ...item,
+  source: item.key === 'mod' ? t('resources.source.mod') : item.source,
+  title: t(`resources.cat.${item.key}` as MessageKey),
+  info: t(`resources.cat.${item.key}Info` as MessageKey),
+})))
+const chosen = computed(() => localizedCategories.value[active.value]!)
+const protocolAvailable = likelySupportsJimmclProtocol()
+const protocolHref = computed(() => resourceProtocolUri(chosen.value.key))
 function select(key: string) {
   choose(categories.findIndex(item => item.key === key))
 }
@@ -34,12 +45,12 @@ defineExpose({ select, enter, step, hasStep })
 <template>
   <div class="content resource-content" :class="{ reverse: !forward }">
     <div class="headline enter">
-      <h2 id="resources-title">不只下载游戏</h2>
-      <p>在启动器里找模组、整合包和玩家分享的世界</p>
+      <h2 id="resources-title">{{ t('resources.title') }}</h2>
+      <p>{{ t('resources.subtitle') }}</p>
     </div>
     <div class="showroom enter">
-      <div class="catalog" role="group" aria-label="资源分类" :style="{ '--index': active, '--count': categories.length }">
-        <button v-for="(item, i) in categories" :key="item.key" :aria-pressed="active === i" @click="choose(i)">
+      <div class="catalog" role="group" :aria-label="t('resources.catalogLabel')" :style="{ '--index': active, '--count': categories.length }">
+        <button v-for="(item, i) in localizedCategories" :key="item.key" :aria-pressed="active === i" @click="choose(i)">
           {{ item.title }}
         </button>
       </div>
@@ -49,11 +60,13 @@ defineExpose({ select, enter, step, hasStep })
       </div>
     </div>
     <div class="source enter" aria-live="polite">
-      <div :key="chosen.key">
+      <div class="source-copy" :key="chosen.key">
         <span class="sr">{{ chosen.title }}</span>
         <strong>{{ chosen.source }}</strong>
         <p>{{ chosen.info }}</p>
       </div>
+      <ProtocolLink v-if="protocolAvailable" class="resource-protocol" :href="protocolHref"
+                    :aria-label="t('resources.openAria', { title: chosen.title })" />
     </div>
   </div>
 </template>
@@ -96,8 +109,9 @@ defineExpose({ select, enter, step, hasStep })
   .catalog button[aria-pressed=true] { background: transparent; }
 }
 .catalog button:focus-visible { outline-offset: -3px; outline-width: 2px; }
-.source { margin-top: clamp(14px, 2vh, 28px); min-height: 62px; padding-left: 6px; }
-.source div { animation: show-resource .35s var(--easing); }
+.source { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: clamp(14px, 2vh, 28px); min-height: 62px; padding-left: 6px; }
+.source-copy { min-width: 0; animation: show-resource .35s var(--easing); }
+.source :deep(.resource-protocol) { flex: none; }
 .source strong { color: var(--accent); font-size: 17px; }
 .source p { color: var(--muted); margin-top: 4px; }
 @media (max-width: 1050px) {

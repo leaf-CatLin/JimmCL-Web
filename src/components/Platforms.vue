@@ -2,6 +2,7 @@
 import { useSlides } from '@/useSlides'
 import Icon from './Icon.vue'
 import Photo from './Photo.vue'
+import { t } from '@/i18n'
 import home from '@/assets/launcher/home.png'
 import windows from '@/assets/desktops/windows.jpg'
 import macos from '@/assets/desktops/macos.jpg'
@@ -31,10 +32,10 @@ defineExpose({ enter, step, hasStep })
     </div>
 
     <div class="window">
-      <Photo class="capture enter" :src="home" alt="JimmCL 启动器首页" />
+      <Photo class="capture enter" :src="home" :alt="t('platforms.homeAlt')" />
     </div>
     <div class="chooser">
-      <div class="systems enter" role="group" aria-label="滚动或点击切换桌面背景"
+      <div class="systems enter" role="group" :aria-label="t('platforms.switchLabel')"
            :style="{ '--active': active, '--count': systems.length }">
         <button v-for="(item, i) in systems" type="button" :key="item.name" :aria-pressed="i === active"
                 :title="item.wallpaper" @click="choose(i)">

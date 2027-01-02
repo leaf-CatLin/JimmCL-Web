@@ -10,8 +10,10 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-
 from flask import Flask, Response, abort, jsonify, request, send_from_directory
+import api
+import threading
+import time
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_DIST_DIR = BASE_DIR / "dist"
@@ -28,9 +30,8 @@ def create_app(dist_dir: str | os.PathLike[str] | None = None) -> Flask:
     configured_dist = dist_dir or os.environ.get("JIMCL_DIST_DIR") or DEFAULT_DIST_DIR
     app.config["DIST_DIR"] = Path(configured_dist).resolve()
 
-    from api import api_bp
 
-    app.register_blueprint(api_bp)
+    app.register_blueprint(api.api_bp)
 
     def is_api_request() -> bool:
         return request.path == api_prefix or request.path.startswith(f"{api_prefix}/")
@@ -104,7 +105,37 @@ def create_app(dist_dir: str | os.PathLike[str] | None = None) -> Flask:
 app = create_app()
 
 
+def UpdateDownloadLogWhile():
+    """Warm both release-log caches at startup and keep them fresh."""
+    interval = max(60, api.GetDownloadLog.DEFAULT_CACHE_TTL)
+    while True:
+        for channel in api.GetDownloadLog.CHANNELS:
+            try:
+                api.GetDownloadLog.get_release_log(channel, refresh=True)
+            except Exception as exc:  # A flaky upstream must never stop the site.
+                app.logger.warning("Could not warm %s release log: %s", channel, exc)
+        time.sleep(interval)
+
+
+def CheckLatestDownloadRelease():
+    """Poll the remote latest release tag every 20 seconds and refresh on change."""
+    interval = api.DownloadRelease.CHECK_INTERVAL_SECONDS
+    while True:
+        try:
+            result = api.DownloadRelease.download_cache.check_latest_version()
+            if result.get("changed"):
+                app.logger.info(
+                    "Latest JimmCL release changed %s -> %s; download cache refreshed",
+                    result.get("previous") or "(none)", result.get("version"),
+                )
+        except Exception as exc:
+            app.logger.warning("Could not check the latest JimmCL release: %s", exc)
+        time.sleep(interval)
+
+
 if __name__ == "__main__":
+    threading.Thread(target=UpdateDownloadLogWhile, name="release-log-warmer", daemon=True).start()
+    threading.Thread(target=CheckLatestDownloadRelease, name="latest-release-checker", daemon=True).start()
     host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", "3400"))
     app.run(host=host, port=port)
