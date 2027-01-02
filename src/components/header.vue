@@ -171,13 +171,34 @@ nav button .caption {
 }
 nav button.active { color: #2b4bad; background: white; }
 .actions > * {
+  --collapsed: 40px;
+  --expanded: 40px;
+  --label-width: 0px;
+  width: var(--collapsed);
   min-height: 36px;
+  padding: 0;
   justify-content: center;
-  gap: 8px;
+  gap: 0;
   border-radius: 24px;
   font-weight: 500;
   color: inherit;
-  transition: background-color .15s;
+  transition:
+    width .32s var(--ease),
+    gap .32s var(--ease),
+    background-color .3s ease;
+}
+.actions > a { --expanded: 98px; --label-width: 49px; }
+.actions > button:not(.theme-toggle) { --expanded: 78px; --label-width: 30px; }
+.actions > * > span {
+  display: block;
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    width .32s var(--ease),
+    opacity .22s ease;
 }
 .topbar .icon { font-size: 20px; }
 .topbar :focus-visible { outline-color: white; }
@@ -203,11 +224,10 @@ nav button.active .icon { animation: nav-pop .42s var(--spring); }
   nav button:is(:hover, :focus-visible) .icon { transform: scale(1.12) rotate(-5deg); }
 }
 .actions { justify-self: end; gap: 12px; margin-right: -10px; }
-.actions > * { padding-inline: 10px; }
 .actions a .icon { font-size: 21px; }
 .actions a .icon, .actions > button:not(.theme-toggle) > .icon { transition: transform .32s var(--spring), color .25s ease; }
-.actions a:hover .icon { transform: rotate(-10deg) scale(1.12); }
-.actions > button:not(.theme-toggle):hover > .icon { color: #ffd1dc; animation: heart-beat .72s ease-in-out; }
+.actions a:is(:hover, :focus-visible) .icon { transform: rotate(-10deg) scale(1.12); }
+.actions > button:not(.theme-toggle):is(:hover, :focus-visible) > .icon { color: #ffd1dc; animation: heart-beat .72s ease-in-out; }
 @keyframes heart-beat {
   0%, 100% { transform: scale(1); }
   25% { transform: scale(1.24); }
@@ -215,16 +235,26 @@ nav button.active .icon { animation: nav-pop .42s var(--spring); }
   65% { transform: scale(1.14); }
 }
 .theme-toggle { width: 40px; }
+/* GitHub 与赞助同样默认只露出图标，悬停或键盘聚焦时才展开文字。 */
+@media (min-width: 701px) {
+  .actions > a:is(:hover, :focus-visible),
+  .actions > button:not(.theme-toggle):is(:hover, :focus-visible) {
+    width: var(--expanded);
+    gap: 8px;
+  }
+  .actions > a:is(:hover, :focus-visible) > span,
+  .actions > button:not(.theme-toggle):is(:hover, :focus-visible) > span {
+    width: var(--label-width);
+    opacity: 1;
+  }
+}
 @media (hover: hover) {
   nav button:hover:not(.active), .actions > :hover { background: #f3f6fc32; }
-  .actions > :hover { transition-duration: .09s; }
 }
 nav button:active, .actions > :active { background: #f3f6fc78; }
-.actions > :active { transition-duration: .06s; }
 @media (max-width: 1050px) {
   nav { --collapsed: 44px; --expanded: 88px; --gap: 4px; }
   .actions { gap: 0; }
-  .actions span { display: none; }
 }
 @media (min-width: 701px) and (max-width: 835px) {
   .wordmark { --word: 92px; --fit: .69; }
@@ -237,6 +267,7 @@ nav button:active, .actions > :active { background: #f3f6fc78; }
   nav button .caption { display: none; }
   .actions { margin-right: -4px; }
   .actions > * { padding: 0; width: 36px; }
+  .actions span { display: none; }
 }
 @media (max-width: 520px) {
   .wordmark { --fit: .595; }
