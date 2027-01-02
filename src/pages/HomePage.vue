@@ -21,7 +21,9 @@ const resources = ref<InstanceType<typeof Resources>>()
 let sections: HTMLElement[] = []
 let observer: IntersectionObserver | undefined
 let frame = 0
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+const PAGE_TURN_MS = 640
+const PAGE_LOCK_MS = 720
+let pageScrollFrame = 0
 
 function syncScroll() {
   frame = 0
@@ -49,13 +51,53 @@ function onLastPage() {
   return current.value === sections.length - 1
 }
 
+function stopPageScroll() {
+  if (pageScrollFrame) {
+    cancelAnimationFrame(pageScrollFrame)
+    pageScrollFrame = 0
+  }
+  document.documentElement.style.scrollSnapType = ''
+}
+
+// Drive the page turn ourselves so it stays animated even when the browser
+// shortens native smooth scrolling under the OS "reduce motion" preference.
+function turnPage(destination: number) {
+  stopPageScroll()
+  const start = window.scrollY
+  const delta = destination - start
+  if (Math.abs(delta) < 1) {
+    window.scrollTo({ top: destination, behavior: 'instant' })
+    return
+  }
+
+  // Scroll snapping would fight intermediate animation positions.
+  document.documentElement.style.scrollSnapType = 'none'
+  const started = performance.now()
+  const tick = (now: number) => {
+    const progress = Math.min(1, (now - started) / PAGE_TURN_MS)
+    const eased = progress < .5
+      ? 4 * progress * progress * progress
+      : 1 - Math.pow(-2 * progress + 2, 3) / 2
+    window.scrollTo({ top: start + delta * eased, behavior: 'instant' })
+    if (progress < 1) {
+      pageScrollFrame = requestAnimationFrame(tick)
+    } else {
+      pageScrollFrame = 0
+      window.scrollTo({ top: destination, behavior: 'instant' })
+      document.documentElement.style.scrollSnapType = ''
+    }
+  }
+  pageScrollFrame = requestAnimationFrame(tick)
+}
+
 function go(index: number) {
   const target = sections[index]
   if (!target || returning.value) return
   if (index === 0 && onLastPage()) {
+    stopPageScroll()
     // Keep the outgoing chapter on screen while resetting the real scroll
     // position. No other chapter should come into view or reset its slides.
-    returning.value = !reduced.matches
+    returning.value = true
     current.value = 0
     window.scrollTo({ top: 0, behavior: 'instant' })
     if (sections.at(-1)?.contains(document.activeElement)) {
@@ -63,7 +105,8 @@ function go(index: number) {
     }
     return
   }
-  target.scrollIntoView({ block: 'start', behavior: reduced.matches ? 'instant' : 'smooth' })
+  const barHeight = document.querySelector<HTMLElement>('.topbar')?.offsetHeight ?? 0
+  turnPage(window.scrollY + target.getBoundingClientRect().top - barHeight)
 }
 
 // Keep the extra height of an expanded card list accessible before changing pages.
@@ -111,7 +154,7 @@ function wheel(event: WheelEvent) {
   if (step(direction)) {
     lockedUntil = now + (detent ? 65 : 145)
   } else {
-    lockedUntil = now + (reduced.matches ? 145 : 485)
+    lockedUntil = now + PAGE_LOCK_MS
   }
 }
 
@@ -192,6 +235,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   observer?.disconnect()
   cancelAnimationFrame(frame)
+  stopPageScroll()
   window.removeEventListener('scroll', schedule)
   window.removeEventListener('resize', schedule)
   window.removeEventListener('wheel', wheel)

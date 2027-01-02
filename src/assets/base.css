@@ -108,9 +108,4 @@ dialog::backdrop { background: #10224359; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-snap-type: y proximity; }
-  *, *::before, *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
 }

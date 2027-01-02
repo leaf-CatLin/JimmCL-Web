@@ -51,18 +51,13 @@ const layers = [
         <img alt="JimmCL" src="../assets/JimmCL.svg" />
       </span>
     </button>
-    <nav aria-label="页面导航" :style="{ '--current': current }">
-      <button v-for="(page, index) in pages" :key="page.name" :aria-label="page.name"
+    <nav aria-label="页面导航">
+      <button v-for="(page, index) in pages" :key="page.name" type="button" :aria-label="page.name"
               :aria-current="index === current ? 'location' : undefined"
+              :class="{ active: index === current }"
               @click="emit('navigate', index)">
         <Icon :name="page.icon" /><span class="caption">{{ page.name }}</span>
       </button>
-      <!-- The moving mask switches both glyph and label colour under the pill. -->
-      <div class="selection" aria-hidden="true">
-        <div v-for="page in pages" :key="page.name">
-          <Icon :name="page.icon" /><span class="caption">{{ page.name }}</span>
-        </div>
-      </div>
     </nav>
     <div class="actions">
       <a href="https://github.com/J1mmyGu0/JimmCL" aria-label="GitHub" target="_blank" rel="noopener">
@@ -76,6 +71,7 @@ const layers = [
 
 <style scoped>
 .topbar {
+  --ease: cubic-bezier(.28, .05, .19, 1);
   position: fixed;
   inset: 0 0 auto;
   height: var(--bar);
@@ -108,7 +104,6 @@ const layers = [
   --word: clamp(102px, 8vw, 132px);
   --fit: 1;
   --open: 0;
-  --ease: cubic-bezier(.28, .05, .19, 1);
   justify-self: start;
   display: flex;
   justify-content: flex-end;
@@ -140,57 +135,77 @@ const layers = [
 }
 .wordmark:is(:hover, :focus-visible), .wordmark:is(:hover, :focus-visible) .brand-art { transition-duration: .27s; }
 .wordmark:is(:hover, :focus-visible) .prefix { transition: opacity .165s linear .04s; }
-nav, .actions, nav button, .selection, .selection > div, .actions > * { display: flex; align-items: center; }
+nav, .actions, nav button, .actions > * { display: flex; align-items: center; }
 nav {
-  position: relative;
-  --width: 92px;
-  --gap: 8px;
-  --left: calc(var(--current) * (var(--width) + var(--gap)));
+  --collapsed: 46px;
+  --expanded: 92px;
+  --gap: 6px;
+  gap: var(--gap);
 }
-nav, .selection { gap: var(--gap); }
-nav button, .selection > div { width: var(--width); }
-.selection {
+nav button {
+  width: var(--collapsed);
+  min-height: 38px;
+  justify-content: center;
+  gap: 0;
+  border-radius: 24px;
+  white-space: nowrap;
+  font-weight: 500;
+  color: #fff;
+  transition:
+    width .32s var(--ease),
+    gap .32s var(--ease),
+    color .3s ease,
+    background-color .3s ease,
+    box-shadow .3s ease;
+}
+nav button .caption {
+  display: block;
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
   pointer-events: none;
-  position: absolute;
-  inset: 0;
-  background: white;
-  color: #2b4bad;
-  clip-path: inset(0 calc(100% - var(--left) - var(--width)) 0 var(--left) round 24px);
-  transition: clip-path .45s cubic-bezier(.24,.82,.26,1.13);
+  transition:
+    width .32s var(--ease),
+    opacity .22s ease;
 }
-nav button, .selection > div, .actions > * {
+nav button.active { color: #2b4bad; background: white; }
+.actions > * {
+  min-height: 36px;
   justify-content: center;
   gap: 8px;
-  min-height: 36px;
   border-radius: 24px;
   font-weight: 500;
   color: inherit;
   transition: background-color .15s;
 }
-.selection > div { font-weight: 600; }
 .topbar .icon { font-size: 20px; }
 .topbar :focus-visible { outline-color: white; }
 nav button { position: relative; }
-nav button:focus { outline: none; }
-nav button:focus-visible::after {
-  content: '';
-  position: absolute;
-  bottom: -5px;
-  width: 22px;
-  height: 2px;
-  border-radius: 2px;
-  background: white;
+
+/* 默认只露出图标；悬停或键盘聚焦的那一项平滑展开为“图标 + 文字”。 */
+@media (min-width: 701px) {
+  nav button:is(:hover, :focus-visible) {
+    width: var(--expanded);
+    gap: 8px;
+  }
+  nav button:is(:hover, :focus-visible) .caption {
+    width: 30px;
+    opacity: 1;
+  }
 }
 .actions { justify-self: end; gap: 12px; margin-right: -10px; }
 .actions > * { padding-inline: 10px; }
 .actions a .icon { font-size: 21px; }
 .theme-toggle { width: 40px; }
 @media (hover: hover) {
-  nav button:hover, .actions > :hover { background: #f3f6fc32; transition-duration: .09s; }
+  nav button:hover:not(.active), .actions > :hover { background: #f3f6fc32; }
+  .actions > :hover { transition-duration: .09s; }
 }
-nav button:active, .actions > :active { background: #f3f6fc78; transition-duration: .06s; }
+nav button:active, .actions > :active { background: #f3f6fc78; }
+.actions > :active { transition-duration: .06s; }
 @media (max-width: 1050px) {
-  nav { --gap: 2px; --width: 82px; }
+  nav { --collapsed: 44px; --expanded: 88px; --gap: 4px; }
   .actions { gap: 0; }
   .actions span { display: none; }
 }
@@ -200,8 +215,9 @@ nav button:active, .actions > :active { background: #f3f6fc78; transition-durati
 @media (max-width: 700px) {
   .topbar { padding: 0 14px; }
   .wordmark { --word: 80px; }
-  nav { --width: 39px; }
-  nav .caption { display: none; }
+  nav { --collapsed: 39px; --gap: 2px; }
+  nav button:is(:hover, :focus-visible) { width: var(--collapsed); gap: 0; }
+  nav button .caption { display: none; }
   .actions { margin-right: -4px; }
   .actions > * { padding: 0; width: 36px; }
 }
@@ -212,17 +228,17 @@ nav button:active, .actions > :active { background: #f3f6fc78; transition-durati
 @media (max-width: 448px) {
   .topbar { padding-inline: 9px; }
   .actions > * { width: 32px; }
-  nav { --width: 37px; }
+  nav { --collapsed: 37px; }
 }
 @media (max-width: 410px) {
   .wordmark { --word: 68px; }
-  nav { --width: 34px; }
+  nav { --collapsed: 34px; }
   .actions > * { width: 31px; }
 }
 @media (max-width: 360px) {
   .topbar { padding-inline: 7px; }
   .wordmark { --word: 59px; }
-  nav { --width: 30px; --gap: 1px; }
+  nav { --collapsed: 30px; --gap: 1px; }
   .actions > * { width: 28px; }
   .topbar .icon { font-size: 18px; }
 }
