@@ -2,6 +2,8 @@
 import { computed, ref, useId, watch } from 'vue'
 import { mdiApple, mdiDownloadOutline, mdiLinux, mdiMicrosoftWindows, mdiOpenInNew } from '@mdi/js'
 import { linux, macOS, releaseTag, windows, type Architecture, type Platform } from '../downloads'
+import ProtocolLink from './ProtocolLink.vue'
+import { likelySupportsJimmclProtocol, protocolLinks } from '@/protocol'
 
 const props = withDefaults(defineProps<{ initialPlatform?: Platform }>(), {
   initialPlatform: 'Windows',
@@ -14,6 +16,7 @@ const icons = { Windows: mdiMicrosoftWindows, macOS: mdiApple, Linux: mdiLinux }
 const macChip = ref<Architecture>('arm64')
 const linuxChip = ref<Architecture>('x64')
 const linuxFormat = ref<keyof typeof linux>('单文件 · AppImage')
+const protocolAvailable = likelySupportsJimmclProtocol()
 
 const file = computed(() => {
   if (platform.value === 'macOS') return macOS[macChip.value]
@@ -69,6 +72,15 @@ const file = computed(() => {
       下载 {{ file.format }}
       <span>{{ file.size }}</span>
     </a>
+    <div v-if="platform === 'Windows' && protocolAvailable" class="protocol-card">
+      <div class="protocol-copy">
+        <strong>已经安装过了？</strong>
+        <span>无需重新下载，直接唤醒已安装的 JimmCL。</span>
+        <small>需先正常运行过一次 Windows 版；若浏览器询问，请允许打开。</small>
+      </div>
+      <ProtocolLink class="download-protocol" :href="protocolLinks.wake"
+                    label="打开 JimmCL" aria-label="打开已安装的 Windows 版 JimmCL" :notify="false" />
+    </div>
     <div class="links">
       <span>{{ releaseTag }}</span>
       <a :href="file.checksumUrl" target="_blank" rel="noopener">SHA-256</a>
@@ -193,6 +205,30 @@ a {
   font-size: 13px;
   font-weight: 400;
 }
+.protocol-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 13px 12px 15px;
+  border: 1px solid #d9e4f8;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f7f9ff, #edf3ff);
+}
+.protocol-copy { min-width: 0; }
+.protocol-copy strong { display: block; color: #203c80; font-size: 14px; }
+.protocol-copy span, .protocol-copy small { display: block; color: #50617e; }
+.protocol-copy span { margin-top: 1px; font-size: 13px; }
+.protocol-copy small { margin-top: 3px; font-size: 11.5px; line-height: 1.45; }
+.protocol-card :deep(.download-protocol) {
+  --accent: #2b4bad;
+  --ink: #203c80;
+  --tint: #e7efff;
+  --sheet: white;
+  border-color: #c7d7f5;
+  background: white;
+  box-shadow: 0 3px 10px #1a3e7a12;
+}
 
 .links {
   display: flex;
@@ -226,5 +262,17 @@ a {
     min-height: 56px;
     font-size: 13px;
   }
+}
+@container (max-width: 390px) {
+  .protocol-card { grid-template-columns: minmax(0, 1fr); }
+  .protocol-card :deep(.download-protocol) { justify-self: start; }
+}
+@media (max-height: 540px) {
+  .protocol-card { padding: 8px 11px; }
+  .protocol-copy small { display: none; }
+}
+@media (max-height: 475px) {
+  .download-options { gap: 8px; }
+  .protocol-card { padding: 6px 10px; }
 }
 </style>

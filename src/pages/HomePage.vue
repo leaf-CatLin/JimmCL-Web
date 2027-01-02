@@ -4,13 +4,16 @@ import TopBar from '@/components/header.vue'
 import HeroBackground from '@/components/HeroBackground.vue'
 import Icon from '@/components/Icon.vue'
 import Panel from '@/components/Panel.vue'
+import ProtocolLink from '@/components/ProtocolLink.vue'
 import Platforms from '@/components/Platforms.vue'
 import Cards from '@/components/Cards.vue'
 import Resources from '@/components/Resources.vue'
 import Social from '@/components/Social.vue'
 import { releaseTag } from '@/downloads'
+import { likelySupportsJimmclProtocol, protocolLinks } from '@/protocol'
 
 const systems = ['Windows', 'macOS', 'Linux'] as const
+const protocolAvailable = likelySupportsJimmclProtocol()
 const support = ref(false)
 const current = ref(0)
 const returning = ref(false)
@@ -279,6 +282,8 @@ onBeforeUnmount(() => {
         <p class="enter">简洁顺手的 Minecraft 启动器</p>
         <div class="hero-action enter">
           <RouterLink class="primary-action" to="/download"><Icon name="download" />立即下载</RouterLink>
+          <ProtocolLink v-if="protocolAvailable" class="hero-protocol" :href="protocolLinks.home"
+                        label="打开 JimmCL" aria-label="在 JimmCL 中打开启动页" />
         </div>
         <div class="compatibility enter">
           <RouterLink v-for="system in systems" :key="system" :to="{ name: 'download', query: { os: system } }">

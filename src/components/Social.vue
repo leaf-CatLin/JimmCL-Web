@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import Photo from './Photo.vue'
+import ProtocolLink from './ProtocolLink.vue'
+import { likelySupportsJimmclProtocol, protocolLinks } from '@/protocol'
 import group from '@/assets/launcher/group.png'
 import members from '@/assets/launcher/buddies.png'
 import chat from '@/assets/launcher/chat.png'
 
 const view = ref('私聊')
+const protocolAvailable = likelySupportsJimmclProtocol()
 </script>
 
 <template>
@@ -23,10 +26,14 @@ const view = ref('私聊')
         <img alt="" src="../assets/radmin.png">
         <span>小蓝盾 Radmin LAN<small>同一可信网络 · 仅 Windows · Beta</small></span>
       </a>
-      <div class="views" role="group" aria-label="社交实机窗口">
-        <button v-for="item in ['私聊','好友列表']" :key="item" :aria-pressed="view === item" @click="view = item">
-          {{ item }}
-        </button>
+      <div class="social-controls">
+        <ProtocolLink v-if="protocolAvailable" class="social-protocol" :href="protocolLinks.friends"
+                      label="打开好友页" aria-label="在 JimmCL 中打开好友页面" />
+        <div class="views" role="group" aria-label="社交实机窗口">
+          <button v-for="item in ['私聊','好友列表']" :key="item" :aria-pressed="view === item" @click="view = item">
+            {{ item }}
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -48,6 +55,9 @@ const view = ref('私聊')
 .examples .chat { --order: 4; box-shadow: 0 10px 36px #10244536; }
 .social-footer, .service, .views { display: flex; align-items: center; gap: 12px; }
 .social-footer { justify-content: space-between; margin-top: 25px; flex-wrap: wrap; --order: 6; }
+.social-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+.social-controls :deep(.social-protocol) { flex: none; padding-right: 11px; }
+.social-controls :deep(.social-protocol .protocol-arrow) { display: none; }
 .service { color: var(--ink); font-weight: 600; transition: color .25s ease; }
 .service:hover { color: var(--accent); }
 .service img { width: 35px; transition: transform .35s var(--spring); }
